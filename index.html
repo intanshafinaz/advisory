@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengurusan Penasihat Akademik - Dr. Intan Shafinaz Abd. Razak DEE C</title>
+    <!-- Muat turun Tailwind CSS untuk penggayaan moden & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons untuk ikon bersih -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js & Tesseract.js OCR untuk membaca GPA & CGPA terus dari slip peperiksaan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Animasi lembut untuk peralihan tab */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Notifikasi Toast (Menggantikan alert()) -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Header & Navigasi Utama (Tema Maroon & Hijau) -->
+    <header class="bg-gradient-to-r from-[#580c1f] via-[#731028] to-emerald-950 text-white shadow-lg sticky top-0 z-30 border-b border-emerald-800/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-4">
+                <!-- Logo & Tajuk -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-900/50 p-2.5 rounded-xl backdrop-blur-sm border border-emerald-400/30">
+                        <i data-lucide="graduation-cap" class="w-7 h-7 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Portal Penasihat Akademik &bull; Kelas DEE2C</h1>
+                        <p class="text-xs text-rose-100">Kohort DEE2C (Sem 1 &ndash; Sem 8) &bull; Pelajar Aktif: <span id="headerStudentCount" class="font-semibold text-emerald-300">30</span> Pelajar</p>
+                    </div>
+                </div>
+
+                <!-- Penukar Mod Utama (Pelajar vs Penasihat Akademik) -->
+                <div class="flex bg-black/35 p-1 rounded-xl border border-white/15 self-start md:self-auto w-full md:w-auto">
+                    <button onclick="switchMainMode('student')" id="btnModeStudent"
+                        class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-[#6b0f26] shadow-sm">
+                        <i data-lucide="file-up" class="w-4 h-4"></i>
+                        <span>Portal Pelajar (Hantar Dokumen)</span>
+                    </button>
+                    <button onclick="switchMainMode('advisor')" id="btnModeAdvisor"
+                        class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-rose-100 hover:text-white">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span>Papan Pemuka Penasihat (31 Pelajar)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- MOD 1: BORANG PENGHANTARAN DOKUMEN PELAJAR (TANPA PAPARAN NO. IC)     -->
+        <!-- ===================================================================== -->
+        <section id="sectionStudent" class="fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-rose-900/15 overflow-hidden">
+                <!-- Banner Borang -->
+                <div class="bg-gradient-to-r from-rose-50 to-emerald-50/70 border-b border-rose-200/70 px-6 py-5">
+                    <div class="flex items-center gap-2 text-[#6b0f26] font-semibold text-sm mb-1">
+                        <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700"></i>
+                        <span>PORTAL RASMI DOKUMEN SOKONGAN &bull; DEE2C (SESI 2:2026/2027)</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Muat Naik Dokumen Sokongan Pelajar</h2>
+                    <p class="text-sm text-slate-600 mt-1">Pilih nama anda, masukkan tarikh dokumen, dan muat naik fail bukti (PDF atau Gambar). Fail akan disimpan terus ke folder induk singkatan nama anda.</p>
+                </div>
+
+                <!-- Borang Input Pelajar -->
+                <form id="studentSubmissionForm" onsubmit="handleStudentSubmit(event)" class="p-6 space-y-5">
+                    
+                    <!-- Pilihan Nama & No Pendaftaran Sahaja (No. KP dirahsiakan daripada pelajar) -->
+                    <div>
+                        <label for="subStudentId" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama Penuh &amp; No. Pendaftaran (Pelajar Aktif) <span class="text-red-600">*</span>
+                        </label>
+                        <select id="subStudentId" onchange="updateStandardFileNamePreview()" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                            <option value="">-- Sila Pilih Nama Anda --</option>
+                        </select>
+                        <p id="selectedStudentMeta" class="hidden text-xs text-emerald-900 font-medium mt-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"></p>
+                    </div>
+                    <!-- Senarai 7 Kategori Dokumen Sokongan -->
+                    <div>
+                        <label for="subDocType" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Jenis Dokumen Sokongan <span class="text-red-600">*</span>
+                        </label>
+                        <select id="subDocType" onchange="toggleStudentFormFields()" required
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                            <option value="1. Salinan Pendaftaran Kursus">1. Salinan Pendaftaran Kursus</option>
+                            <option value="2. Salinan Keputusan Peperiksaan">2. Salinan Keputusan Peperiksaan</option>
+                            <option value="3. Memo Kebenaran Menyertai Aktiviti PSP">3. Memo Kebenaran Menyertai Aktiviti PSP</option>
+                            <option value="4. Sijil Cuti Sakit">4. Sijil Cuti Sakit</option>
+                            <option value="5. Sijil Penyertaan / Penghargaan">5. Sijil Penyertaan / Penghargaan</option>
+                            <option value="6. Surat Peringatan / Amaran Ketidakhadiran">6. Surat Peringatan / Amaran Ketidakhadiran</option>
+                            <option value="7. Dokumen Lain-lain">7. Dokumen Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <!-- Tarikh Dokumen Wajib Diisi -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-slate-100">
+                        <div>
+                            <label for="subDocDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Tarikh Dokumen <span class="text-red-600">*</span>
+                            </label>
+                            <input type="date" id="subDocDate" onchange="calculateDaysCount(); updateStandardFileNamePreview();" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                        </div>
+
+                        <!-- Tarikh Tamat (Ditunjukkan jika Sijil Cuti Sakit / Memo / Surat Amaran) -->
+                        <div id="endDateWrapper" class="hidden">
+                            <label for="subEndDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Tarikh Tamat Cuti / Aktiviti <span class="text-red-600">*</span>
+                            </label>
+                            <input type="date" id="subEndDate" onchange="calculateDaysCount()"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                        </div>
+
+                        <!-- Pilihan Tunggal Semester & Sesi Akademik (Sem 1 = Sesi 1 2026/2027 dan seterusnya) -->
+                        <div id="semesterWrapper" class="sm:col-span-2">
+                            <label for="subSemesterSession" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Semester &amp; Sesi Akademik <span class="text-red-600">*</span>
+                            </label>
+                            <select id="subSemesterSession" onchange="updateStandardFileNamePreview()"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                                <option value="SEM1_SESI_1_2026_2027">Semester 1 &bull; Sesi 1 2026/2027</option>
+                                <option value="SEM2_SESI_2_2026_2027" selected>Semester 2 &bull; Sesi 2 2026/2027</option>
+                                <option value="SEM3_SESI_1_2027_2028">Semester 3 &bull; Sesi 1 2027/2028</option>
+                                <option value="SEM4_SESI_2_2027_2028">Semester 4 &bull; Sesi 2 2027/2028</option>
+                                <option value="SEM5_SESI_1_2028_2029">Semester 5 &bull; Sesi 1 2028/2029</option>
+                                <option value="SEM6_SESI_2_2028_2029">Semester 6 &bull; Sesi 2 2028/2029</option>
+                                <option value="SEM7_SESI_1_2029_2030">Semester 7 &bull; Sesi 1 2029/2030</option>
+                                <option value="SEM8_SESI_2_2029_2030">Semester 8 &bull; Sesi 2 2029/2030</option>
+                                <option value="SESI_1_2030_2031">Sesi 1 2030/2031 (Kohort / Semester Seterusnya)</option>
+                                <option value="SESI_2_2030_2031">Sesi 2 2030/2031 (Kohort / Semester Seterusnya)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Info Tempoh Hari (Untuk Cuti Sakit / Aktiviti) -->
+                    <div id="daysCountBanner" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+                        <span class="text-slate-700 font-medium">Tempoh Hari Direkodkan:</span>
+                        <span id="subDaysCountDisplay" class="font-bold text-emerald-800">1 hari</span>
+                    </div>
+
+                    <!-- Muat Naik Dokumen -->
+                    <div>
+                        <label for="subFileInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Muat Naik Fail Dokumen (PDF / JPG / PNG) <span class="text-red-600">*</span>
+                        </label>
+                        <input type="file" id="subFileInput" accept=".pdf,image/*" onchange="handleFileUploadSelection(event)" required
+                            class="w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-[#6b0f26] hover:file:bg-rose-100 border border-slate-300 rounded-xl p-1.5 cursor-pointer">
+                        <div id="fileNamePreviewBox" class="hidden mt-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-slate-700">
+                            <span class="text-slate-500">Nama fail standard:</span> <span id="fileNamePreviewText" class="font-semibold text-[#6b0f26]"></span>
+                        </div>
+                        <!-- Status & Hasil Imbasan Automatik GPA/CGPA Slip Peperiksaan -->
+                        <div id="ocrScanBox" class="hidden mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs space-y-1.5">
+                            <div id="ocrScanStatus" class="flex items-center gap-2 font-semibold text-emerald-900">
+                                <i data-lucide="scan-line" class="w-4 h-4 text-emerald-700 animate-pulse"></i>
+                                <span>Mengimbas slip peperiksaan untuk bacaan GPA &amp; CGPA...</span>
+                            </div>
+                            <div id="ocrScanResult" class="hidden grid grid-cols-2 gap-2 pt-1">
+                                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-emerald-200">
+                                    <span class="text-[11px] text-slate-500 block">GPA / PNG Dikesan:</span>
+                                    <span id="detectedGpaText" class="font-mono font-bold text-sm text-[#6b0f26]">-</span>
+                                </div>
+                                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-emerald-200">
+                                    <span class="text-[11px] text-slate-500 block">CGPA / HPNM Dikesan:</span>
+                                    <span id="detectedCgpaText" class="font-mono font-bold text-sm text-emerald-800"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Catatan / Kod Kursus / No Rujukan Surat -->
+                    <div>
+                        <label for="subNotes" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Catatan / Kod Kursus / No. Rujukan Surat (Pilihan)
+                        </label>
+                        <textarea id="subNotes" rows="2" placeholder="Contoh: Kod kursus terlibat atau maklumat tambahan kepada Penasihat Akademik..."
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition"></textarea>
+                    </div>
+
+                    <!-- Butang Hantar -->
+                    <div class="pt-2">
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-[#6b0f26] to-emerald-800 hover:from-[#520a1c] hover:to-emerald-900 text-white font-semibold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Simpan ke Folder Induk Pelajar</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Pengesahan Selepas Hantar -->
+                <div id="submissionReceipt" class="hidden p-6 bg-emerald-50 border-t border-emerald-200 text-center space-y-3">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-emerald-950">Dokumen Sokongan Berjaya Disimpan!</h3>
+                    <p class="text-sm text-emerald-800">Fail telah dimasukkan ke dalam folder induk pelajar:</p>
+                    <div class="bg-white border border-emerald-300 rounded-xl py-2.5 px-4 inline-block font-mono text-xs sm:text-sm font-semibold text-slate-800 text-left space-y-1">
+                        <div>📁 Folder: <span id="receiptFolderName" class="text-[#6b0f26]"></span></div>
+                        <div>📄 Fail: <span id="receiptFileName" class="text-emerald-800"></span></div>
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="resetStudentForm()" class="text-sm font-semibold text-[#6b0f26] hover:underline">
+                            + Muat Naik Dokumen Sokongan Lain
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SKRIN LOG MASUK PENASIHAT AKADEMIK (TIADA PASSWORD DALAM HTML)        -->
+        <!-- ===================================================================== -->
+        <section id="sectionAdvisorLogin" class="hidden fade-in max-w-md mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-rose-900/15 p-6 sm:p-8 space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-100 text-[#6b0f26] flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Pengesahan Penasihat Akademik</h2>
+                        <p class="text-xs text-slate-500">Tiada kata laluan disimpan dalam fail HTML ini.</p>
+                    </div>
+                </div>
+
+                <div class="bg-rose-50/70 border border-rose-200/70 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                    Kata laluan disemak terus daripada tab <strong>Tetapan_Akses</strong> dalam Google Sheets / AppSheet anda melalui sambungan pelayan Google Apps Script.
+                </div>
+
+                <form onsubmit="handleAdvisorLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="advisorPassInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Kata Laluan Pensyarah <span class="text-red-600">*</span>
+                        </label>
+                        <input type="password" id="advisorPassInput" required placeholder="Masukkan kata laluan Google Sheets / AppSheet"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-[#6b0f26] hover:bg-[#520a1c] text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm flex items-center justify-center gap-2">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Sahkan &amp; Buka Papan Pemuka</span>
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100 text-center">
+                    <button type="button" onclick="enterDemoPreviewMode()"
+                        class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 hover:underline">
+                        atau Klik di sini untuk Pratonton Antara Muka Papan Pemuka (Mod Demo) &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- MOD 2: PAPAN PEMUKA PENASIHAT AKADEMIK                              -->
+        <!-- ===================================================================== -->
+        <section id="sectionAdvisor" class="hidden fade-in space-y-6">
+
+            <!-- Kad Ringkasan Statistik (KPI) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pelajar Aktif DEE2C</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1"><span id="statTotalStudents">30</span> <span class="text-sm font-normal text-slate-400">Aktif</span></p>
+                    </div>
+                    <div class="bg-rose-50 text-[#6b0f26] p-3 rounded-xl">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Amaran Akademik (&lt;2.00)</p>
+                        <p class="text-2xl font-bold text-red-700 mt-1" id="statProbationCount">0</p>
+                    </div>
+                    <div class="bg-red-50 text-red-700 p-3 rounded-xl">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah MC &amp; Dokumen</p>
+                        <p class="text-2xl font-bold text-[#6b0f26] mt-1" id="statTotalDocs">0</p>
+                    </div>
+                    <div class="bg-rose-50 text-[#6b0f26] p-3 rounded-xl">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sesi Perjumpaan</p>
+                        <p class="text-2xl font-bold text-emerald-800 mt-1" id="statTotalMeetings">0</p>
+                    </div>
+                    <div class="bg-emerald-50 text-emerald-800 p-3 rounded-xl">
+                        <i data-lucide="message-square-heart" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Navigasi 4 Tab Pengurusan -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="border-b border-slate-200 bg-rose-50/40 px-3 pt-3 flex flex-wrap gap-1.5 overflow-x-auto">
+                    <button onclick="switchAdvisorTab('profil')" id="tabBtn-profil"
+                        class="advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-semibold border-b-2 border-[#6b0f26] bg-white text-[#6b0f26] transition">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        <span>1. Profil Induk DEE2C (30 Aktif)</span>
+                    </button>
+                    <button onclick="switchAdvisorTab('exam')" id="tabBtn-exam"
+                        class="advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <span>2. Keputusan Exam &amp; Slip</span>
+                    </button>
+                    <button onclick="switchAdvisorTab('mc')" id="tabBtn-mc"
+                        class="advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+                        <i data-lucide="folder-open" class="w-4 h-4"></i>
+                        <span>3. Folder Dokumen Sokongan</span>
+                        <span id="badgeMcCount" class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                    </button>
+                    <button onclick="switchAdvisorTab('log')" id="tabBtn-log"
+                        class="advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        <span>4. Log Perjumpaan</span>
+                    </button>
+                    <button onclick="lockAdvisorSession()"
+                        class="ml-auto flex items-center gap-1.5 px-3 py-2 my-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-100/70 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Kunci Sesi</span>
+                    </button>
+                </div>
+
+                <!-- =========================================================== -->
+                <!-- TAB 1: PROFIL INDUK (SENARAI 31 PELAJAR)                    -->
+                <!-- =========================================================== -->
+                <div id="tabContent-profil" class="advisor-tab-content p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Senarai Induk Pelajar Semester 2</h3>
+                            <p class="text-sm text-slate-500">Paparan No. IC adalah sulit untuk Penasihat Akademik sahaja dan tidak dipaparkan di Portal Pelajar.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openBulkImportModal()"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-sm font-semibold transition">
+                                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                                <span>Import Pukal (31 Pelajar)</span>
+                            </button>
+                            <button onclick="openAddStudentModal()"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#6b0f26] text-white hover:bg-[#520a1c] text-sm font-semibold transition">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>+ Tambah Pelajar</span>
+                            </button>
+                            <button onclick="exportCSV('profil')"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Eksport CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
+                                    <th class="py-3 px-4 w-12">Bil</th>
+                                    <th class="py-3 px-4">No. Pend &amp; No. KP (ID Unik)</th>
+                                    <th class="py-3 px-4">Nama Penuh</th>
+                                    <th class="py-3 px-4">Sesi Masuk</th>
+                                    <th class="py-3 px-4">Folder Induk (Singkatan)</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                    <th class="py-3 px-4 text-center">Dokumen</th>
+                                    <th class="py-3 px-4 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody" class="divide-y divide-slate-200">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- =========================================================== -->
+                <!-- TAB 2: KEPUTUSAN EXAM & SLIP PEPERIKSAAN                    -->
+                <!-- =========================================================== -->
+                <div id="tabContent-exam" class="advisor-tab-content hidden p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Rekod Keputusan Peperiksaan Pelajar DEE2C</h3>
+                            <p class="text-sm text-slate-500">Semak Salinan Keputusan Peperiksaan daripada folder induk pelajar dan masukkan GPA Sem 1 &amp; Sem 2.</p>
+                        </div>
+                        <button onclick="exportCSV('exam')"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition self-start">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Eksport CSV Keputusan</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase whitespace-nowrap">
+                                    <th class="py-3 px-4 sticky left-0 bg-rose-50 z-10">Pelajar (No. Pend / KP)</th>
+                                    <th class="py-3 px-4">Salinan Keputusan</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 1</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 2</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 3</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 4</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 5</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 6</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 7</th>
+                                    <th class="py-3 px-2.5 text-center">Sem 8</th>
+                                    <th class="py-3 px-4 text-center">CGPA</th>
+                                    <th class="py-3 px-4">Status Akademik</th>
+                                </tr>
+                            </thead>
+                            <tbody id="examTableBody" class="divide-y divide-slate-200">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- =========================================================== -->
+                <!-- TAB 3: FOLDER DOKUMEN SOKONGAN (7 KATEGORI)                 -->
+                <!-- =========================================================== -->
+                <div id="tabContent-mc" class="advisor-tab-content hidden p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Arkib Dokumen Sokongan Mengikut Folder Induk Pelajar</h3>
+                            <p class="text-sm text-slate-500">Semua 7 kategori dokumen disusun mengikut folder singkatan nama pelajar &amp; tarikh dokumen.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="filterMcStudent" onchange="renderMcTable()"
+                                class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#6b0f26] outline-none">
+                                <option value="ALL">Semua Folder Pelajar</option>
+                            </select>
+                            <select id="filterMcType" onchange="renderMcTable()"
+                                class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#6b0f26] outline-none">
+                                <option value="ALL">Semua 7 Kategori Dokumen</option>
+                                <option value="1. Salinan Pendaftaran Kursus">1. Salinan Pendaftaran Kursus</option>
+                                <option value="2. Salinan Keputusan Peperiksaan">2. Salinan Keputusan Peperiksaan</option>
+                                <option value="3. Memo Kebenaran Menyertai Aktiviti PSP">3. Memo Kebenaran Aktiviti PSP</option>
+                                <option value="4. Sijil Cuti Sakit">4. Sijil Cuti Sakit</option>
+                                <option value="5. Sijil Penyertaan / Penghargaan">5. Sijil Penyertaan / Penghargaan</option>
+                                <option value="6. Surat Peringatan / Amaran Ketidakhadiran">6. Surat Peringatan / Amaran</option>
+                                <option value="7. Dokumen Lain-lain">7. Dokumen Lain-lain</option>
+                            </select>
+                            <button onclick="exportCSV('mc')"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Eksport CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
+                                    <th class="py-3 px-4">Tarikh Dokumen</th>
+                                    <th class="py-3 px-4">Folder Induk &amp; Pelajar</th>
+                                    <th class="py-3 px-4">Kategori Dokumen</th>
+                                    <th class="py-3 px-4">Catatan / Tempoh</th>
+                                    <th class="py-3 px-4">Nama Fail Standard</th>
+                                    <th class="py-3 px-4 text-right">Lampiran</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mcTableBody" class="divide-y divide-slate-200">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- =========================================================== -->
+                <!-- TAB 4: LOG PERJUMPAAN & KAUNSELING AKADEMIK                 -->
+                <!-- =========================================================== -->
+                <div id="tabContent-log" class="advisor-tab-content hidden p-5 sm:p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Rekod Sesi Perjumpaan &amp; Khidmat Nasihat</h3>
+                            <p class="text-sm text-slate-500">Simpan bukti pertemuan individu atau kelompok untuk rujukan fakulti.</p>
+                        </div>
+                        <button onclick="exportCSV('log')"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition self-start">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Eksport CSV Log</span>
+                        </button>
+                    </div>
+
+                    <!-- Borang Tambah Log Pantas -->
+                    <form onsubmit="handleAddMeetingLog(event)" class="bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Sesi</label>
+                            <input type="date" id="logDate" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pelajar</label>
+                            <select id="logStudentId" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                                <option value="">-- Pilih Pelajar --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Isu</label>
+                            <select id="logCategory" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                                <option value="Akademik / Keputusan Exam">Akademik / Keputusan Exam</option>
+                                <option value="Kehadiran / Kekerapan MC">Kehadiran / Kekerapan MC</option>
+                                <option value="Kewangan / Kebajikan">Kewangan / Kebajikan</option>
+                                <option value="Peribadi / Kesihatan Mental">Peribadi / Kesihatan Mental</option>
+                                <option value="Perjumpaan Berkala">Perjumpaan Berkala</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan &amp; Tindakan Susulan</label>
+                            <input type="text" id="logAction" required placeholder="Contoh: Nasihat ulangkaji subjek teras..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                        </div>
+                        <div>
+                            <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">
+                                + Simpan Rekod
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Jadual Log Perjumpaan -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
+                                    <th class="py-3 px-4 w-32">Tarikh</th>
+                                    <th class="py-3 px-4">Pelajar</th>
+                                    <th class="py-3 px-4">Kategori Isu</th>
+                                    <th class="py-3 px-4">Perbincangan &amp; Tindakan Susulan</th>
+                                    <th class="py-3 px-4 text-right w-16">Padam</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTableBody" class="divide-y divide-slate-200">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        <p>Sistem Pengurusan Penasihat Akademik Semester 2 &bull; Data disimpan secara selamat dalam pelayar peranti anda (LocalStorage).</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: TAMBAH / EDIT PELAJAR                                        -->
+    <!-- ===================================================================== -->
+    <div id="studentModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="studentModalTitle" class="font-bold text-slate-900">Tambah Pelajar Baharu</h3>
+                <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveStudentProfile(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editStudentInternalId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Kad Pengenalan (IC) <span class="text-red-500">*</span></label>
+                        <input type="text" id="modalIc" required placeholder="Contoh: 080512070123"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Pendaftaran (Matrik) <span class="text-red-500">*</span></label>
+                        <input type="text" id="modalMatric" required placeholder="Contoh: 10DEE27F1001"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penuh Pelajar <span class="text-red-500">*</span></label>
+                    <input type="text" id="modalName" required placeholder="Contoh: MUHAMMAD AIMAN BIN HAKIM"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sesi Masuk / Daftar <span class="text-red-500">*</span></label>
+                        <select id="modalSession" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-blue-600 outline-none">
+                            <option value="Sesi 1 2026/2027" selected>Sesi 1 2026/2027</option>
+                            <option value="Sesi 2 2026/2027">Sesi 2 2026/2027</option>
+                            <option value="Sesi 1 2027/2028">Sesi 1 2027/2028</option>
+                            <option value="Sesi 2 2027/2028">Sesi 2 2027/2028</option>
+                            <option value="Sesi 1 2028/2029">Sesi 1 2028/2029</option>
+                            <option value="Sesi 2 2028/2029">Sesi 2 2028/2029</option>
+                            <option value="Sesi 1 2029/2030">Sesi 1 2029/2030</option>
+                            <option value="Sesi 2 2029/2030">Sesi 2 2029/2030</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pelajar <span class="text-red-500">*</span></label>
+                        <select id="modalStatus" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-blue-600 outline-none">
+                            <option value="AKTIF" selected>AKTIF</option>
+                            <option value="TANGGUH">TANGGUH</option>
+                            <option value="BERHENTI">BERHENTI</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">No. Telefon Pelajar</label>
+                    <input type="text" id="modalPhone" placeholder="Contoh: 012-3456789"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Maklumat Waris Kecemasan (Nama & No. Tel)</label>
+                    <input type="text" id="modalGuardian" placeholder="Contoh: Hakim Bin Ali (Bapa) - 019-8765432"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#6b0f26] text-white text-sm font-semibold hover:bg-[#520a1c]">Simpan Pelajar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: IMPORT PUKAL (PASTE SENARAI 31 PELAJAR SEKALIGUS)            -->
+    <!-- ===================================================================== -->
+    <div id="bulkImportModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-900">Import Pukal Senarai Pelajar</h3>
+                <button onclick="closeBulkImportModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-600">Salin (copy) dan tampal (paste) senarai pelajar baharu dari Excel atau teks. Gunakan format: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-800 font-mono text-xs">NoKP, NoPendaftaran, Nama Penuh, SesiMasuk</code> (satu pelajar setiap baris).</p>
+                <textarea id="bulkTextArea" rows="8" placeholder="080512070123, 10DEE27F1001, NURUL AIN BINTI HASSAN, Sesi 1 2027/2028&#10;080922080455, 10DEE27F1002, MUHAMMAD HAFIZ BIN ZULKIFLI, Sesi 1 2027/2028"
+                    class="w-full rounded-xl border border-slate-300 p-3 text-sm font-mono focus:border-blue-600 outline-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+                    <button type="button" onclick="processBulkImport()" class="px-4 py-2 rounded-xl bg-emerald-800 text-white text-sm font-semibold hover:bg-emerald-900">Import Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PRATONTON DOKUMEN / SIJIL CUTI SAKIT                         -->
+    <!-- ===================================================================== -->
+    <div id="previewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 id="previewModalTitle" class="font-bold text-slate-900 text-sm sm:text-base">Pratonton Dokumen</h3>
+                    <p id="previewModalSubtitle" class="text-xs text-slate-500 font-mono"></p>
+                </div>
+                <button onclick="closePreviewModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="previewModalBody" class="p-6 overflow-y-auto flex-grow flex items-center justify-center bg-slate-100 min-h-[300px]">
+                <!-- Kandungan gambar / PDF dipaparkan di sini -->
+            </div>
+            <div class="px-6 py-3 border-t border-slate-200 bg-white flex justify-end gap-2">
+                <a id="previewDownloadLink" href="#" download class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 text-white text-sm font-semibold hover:bg-emerald-900">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Muat Turun Fail</span>
+                </a>
+                <button onclick="closePreviewModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIK JAVASCRIPT APLIKASI                                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // Kunci Penyimpanan LocalStorage (Khusus Kelas DEE2C Sesi 2:2026/2027)
+        const STORAGE_KEY_STUDENTS = 'pa_dee2c_students_v1';
+        const STORAGE_KEY_DOCS = 'pa_dee2c_docs_v1';
+        const STORAGE_KEY_LOGS = 'pa_dee2c_logs_v1';
+
+        // URL Web App Google Apps Script (Diisi apabila dihubungkan ke Google Sheets)
+        const APPS_SCRIPT_URL = "";
+
+        // Senarai Rasmi Kelas DEE2C Sesi 2:2026/2027 (ID Unik: No KP & No Pendaftaran)
+        const DEFAULT_STUDENTS = [
+            { id: '080410070021_10DEE26F1003', ic: '080410070021', matric: '10DEE26F1003', name: 'LEE LAU KIA SENG', shortName: 'LEE_LAU_KIA_SENG', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080331070162_10DEE26F1007', ic: '080331070162', matric: '10DEE26F1007', name: 'JAACKINA RUBI A/P MANIVELAN', shortName: 'JAACKINA_RUBI', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080621080211_10DEE26F1011', ic: '080621080211', matric: '10DEE26F1011', name: 'MUHAMMAD ADEEB AZWAR BIN AZHAR', shortName: 'ADEEB_AZWAR', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081119070055_10DEE26F1015', ic: '081119070055', matric: '10DEE26F1015', name: 'MUHAMAD ZAMIRUL AFIQ BIN ABU BAKAR', shortName: 'ZAMIRUL_AFIQ', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080214102241_10DEE26F1019', ic: '080214102241', matric: '10DEE26F1019', name: 'MUHAMMAD ALIF IKHWAN BIN ABDUL RAHMAN', shortName: 'ALIF_IKHWAN', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080714070143_10DEE26F1023', ic: '080714070143', matric: '10DEE26F1023', name: 'AL AREES BIN ALI AKBAR', shortName: 'AL_AREES', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080412070041_10DEE26F1027', ic: '080412070041', matric: '10DEE26F1027', name: 'MOHAMAD DHUHA ASHRAF BIN MOHAMAD', shortName: 'DHUHA_ASHRAF', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080719070177_10DEE26F1031', ic: '080719070177', matric: '10DEE26F1031', name: 'MUHAMMAD FARHAN BIN ABDUL BASHEER', shortName: 'FARHAN_BASHEER', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080917081205_10DEE26F1035', ic: '080917081205', matric: '10DEE26F1035', name: 'MUHAMMAD ZIKRI BIN KAMARULZAMAN', shortName: 'ZIKRI_KAMARULZAMAN', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080119070384_10DEE26F1040', ic: '080119070384', matric: '10DEE26F1040', name: 'NUR SHAHILA WARDAH BINTI ROSLI', shortName: 'SHAHILA_WARDAH', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080220080528_10DEE26F1044', ic: '080220080528', matric: '10DEE26F1044', name: 'NUR AIZAH BINTI EKHWAN', shortName: 'NUR_AIZAH', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080525090057_10DEE26F1048', ic: '080525090057', matric: '10DEE26F1048', name: 'MUHAMMAD DANISH DANIAL BIN MUHAMMAD', shortName: 'DANISH_DANIAL', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080504110549_10DEE26F1056', ic: '080504110549', matric: '10DEE26F1056', name: 'MUHAMMAD AQIL SAFIY BIN MUHAMMAD HILMI', shortName: 'AQIL_SAFIY', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081207020111_10DEE26F1057', ic: '081207020111', matric: '10DEE26F1057', name: 'MUHAMMAD FARID BIN MUSTAFA', shortName: 'FARID_MUSTAFA', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080916070061_10DEE26F1061', ic: '080916070061', matric: '10DEE26F1061', name: 'MUHAMMAD AFIQ BIN MOHD.AZLANNIS', shortName: 'AFIQ_AZLANNIS', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080131090169_10DEE26F1065', ic: '080131090169', matric: '10DEE26F1065', name: 'MUHAMMAD EHSAN SABRI BIN ABDULLAH', shortName: 'EHSAN_SABRI', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080222090199_10DEE26F1069', ic: '080222090199', matric: '10DEE26F1069', name: 'MUHAMAD AMIR BIN ALI AZIZI', shortName: 'AMIR_AZIZI', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081023020619_10DEE26F1073', ic: '081023020619', matric: '10DEE26F1073', name: 'AMMAR RAUSYAN FIQRE BIN ZULKHAIRE', shortName: 'AMMAR_RAUSYAN', status: 'BERHENTI', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080204020840_10DEE26F1077', ic: '080204020840', matric: '10DEE26F1077', name: 'NUR ZAFIRAH QISTINA BINTI MOHD ZAHIR', shortName: 'ZAFIRAH_QISTINA', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080130080487_10DEE26F1081', ic: '080130080487', matric: '10DEE26F1081', name: 'MUHAMMAD NABIL NAJMUDDIN BIN MOHD', shortName: 'NABIL_NAJMUDDIN', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081005070583_10DEE26F1085', ic: '081005070583', matric: '10DEE26F1085', name: 'YASHODEV', shortName: 'YASHODEV', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081215070055_10DEE26F1089', ic: '081215070055', matric: '10DEE26F1089', name: 'MUHAMMAD MIRZA THAQIF BIN MOHD', shortName: 'MIRZA_THAQIF', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080711110728_10DEE26F1093', ic: '080711110728', matric: '10DEE26F1093', name: 'NOR ALIA NADHIRAH BINTI MOHD ZAIN', shortName: 'ALIA_NADHIRAH', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080802011477_10DEE26F1101', ic: '080802011477', matric: '10DEE26F1101', name: 'MUHAMMAD HAIQAL FAIZ BIN MOHD PAHMI', shortName: 'HAIQAL_FAIZ', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080801080649_10DEE26F1109', ic: '080801080649', matric: '10DEE26F1109', name: 'AIRIL BIN AHMAD FUAD', shortName: 'AIRIL_FUAD', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080404070885_10DEE26F1113', ic: '080404070885', matric: '10DEE26F1113', name: 'MOHAMAD RAFIQ DANIAL BIN ATAN', shortName: 'RAFIQ_DANIAL', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '081019100085_10DEE26F1117', ic: '081019100085', matric: '10DEE26F1117', name: 'MUHAMAD DANISH HAZIQ BIN MOHD SHAMSUL', shortName: 'DANISH_HAZIQ', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080815020305_10DEE26F1122', ic: '080815020305', matric: '10DEE26F1122', name: 'MUHAMMAD IRFAN BIN HARUN', shortName: 'IRFAN_HARUN', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080708081145_10DEE26F1126', ic: '080708081145', matric: '10DEE26F1126', name: 'MUHAMMAD HIDIR AFI BIN MUHD HAZIMIE', shortName: 'HIDIR_AFI', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '080801070731_10DEE26F1132', ic: '080801070731', matric: '10DEE26F1132', name: 'AKMAL WAFIQ BIN AHMAD FADZLI', shortName: 'AKMAL_WAFIQ', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' },
+            { id: '060602020303_10DEE26F1505', ic: '060602020303', matric: '10DEE26F1505', name: 'MUHAMMAD SAFWAN SHAZANI BIN MUHAMMAD', shortName: 'SAFWAN_SHAZANI', status: 'AKTIF', phone: '-', guardian: '-', gpa1: '', gpa2: '' }
+        ];
+
+        const DEFAULT_LOGS = [
+            {
+                id: 'log-1',
+                date: '2026-12-15',
+                studentId: '080410070021_10DEE26F1003',
+                matric: '10DEE26F1003',
+                studentName: 'LEE LAU KIA SENG',
+                category: 'Perjumpaan Berkala',
+                action: 'Semakan slip pendaftaran kursus Semester 2 (Sesi 2:2026/2027).'
+            }
+        ];
+
+        // State Global Aplikasi
+        let students = JSON.parse(localStorage.getItem(STORAGE_KEY_STUDENTS)) || DEFAULT_STUDENTS;
+        let documents = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCS)) || [];
+        let meetingLogs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || DEFAULT_LOGS;
+        let currentUploadedFile = null;
+        let detectedExamGrades = null;
+        let isAdvisorUnlocked = false;
+
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+            localStorage.setItem(STORAGE_KEY_DOCS, JSON.stringify(documents));
+            localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(meetingLogs));
+        }
+
+        // Jana Nama Singkatan Pelajar Secara Automatik (Jika tambah pelajar baharu)
+        function deriveShortName(fullName) {
+            const clean = fullName.toUpperCase().replace(/[^A-Z0-9\s]/g, '').trim();
+            const ignore = ['MUHAMMAD', 'MUHAMAD', 'MOHAMAD', 'MOHAMMAD', 'MOHD', 'MUHD', 'NUR', 'NOR', 'SITI', 'BIN', 'BINTI', 'AP', 'AL'];
+            const words = clean.split(/\s+/).filter(w => !ignore.includes(w));
+            return (words.length >= 2 ? `${words[0]}_${words[1]}` : (words[0] || clean.split(/\s+/)[0] || 'PELAJAR'));
+        }
+
+        function getFolderIndukName(stu) {
+            if (!stu) return 'DEE2C_PELAJAR';
+            const short = stu.shortName || deriveShortName(stu.name);
+            return `${stu.matric}_${short}`;
+        }
+
+        // Notifikasi Toast Moden
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-red-600 text-white border-red-700'
+                : type === 'warning'
+                    ? 'bg-amber-600 text-white border-amber-700'
+                    : 'bg-slate-900 text-white border-slate-800';
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+
+        // Penukar Mod Utama (Portal Pelajar vs Papan Pemuka Penasihat)
+        function switchMainMode(mode) {
+            const btnStudent = document.getElementById('btnModeStudent');
+            const btnAdvisor = document.getElementById('btnModeAdvisor');
+            const secStudent = document.getElementById('sectionStudent');
+            const secLogin = document.getElementById('sectionAdvisorLogin');
+            const secAdvisor = document.getElementById('sectionAdvisor');
+
+            if (mode === 'student') {
+                btnStudent.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-[#6b0f26] shadow-sm';
+                btnAdvisor.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-rose-100 hover:text-white';
+                secStudent.classList.remove('hidden');
+                secLogin.classList.add('hidden');
+                secAdvisor.classList.add('hidden');
+            } else {
+                btnAdvisor.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-emerald-900 shadow-sm';
+                btnStudent.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all text-rose-100 hover:text-white';
+                secStudent.classList.add('hidden');
+                if (isAdvisorUnlocked) {
+                    secLogin.classList.add('hidden');
+                    secAdvisor.classList.remove('hidden');
+                } else {
+                    secLogin.classList.remove('hidden');
+                    secAdvisor.classList.add('hidden');
+                }
+            }
+        }
+
+        // Pengesahan Log Masuk Penasihat Akademik
+        async function handleAdvisorLogin(event) {
+            event.preventDefault();
+            const pass = document.getElementById('advisorPassInput').value.trim();
+            if (!pass) return;
+
+            if (!APPS_SCRIPT_URL) {
+                showToast('URL Apps Script belum disambungkan. Membuka Mod Pratonton Demo.', 'warning');
+                enterDemoPreviewMode();
+                return;
+            }
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'loginAndSync', password: pass })
+                });
+                const data = await res.json();
+                if (data && data.authorized) {
+                    isAdvisorUnlocked = true;
+                    document.getElementById('advisorPassInput').value = '';
+                    switchMainMode('advisor');
+                    showToast('Pengesahan berjaya. Selamat datang, Penasihat Akademik.');
+                } else {
+                    showToast('Kata laluan tidak sah mengikut tetapan Google Sheets.', 'error');
+                }
+            } catch (err) {
+                showToast('Ralat sambungan pelayan. Sila cuba Mod Demo.', 'error');
+            }
+        }
+
+        function enterDemoPreviewMode() {
+            isAdvisorUnlocked = true;
+            document.getElementById('advisorPassInput').value = '';
+            switchMainMode('advisor');
+            refreshAllViews();
+            showToast('Mod Pratonton Demo Papan Pemuka diaktifkan.');
+        }
+
+        function lockAdvisorSession() {
+            isAdvisorUnlocked = false;
+            switchMainMode('advisor');
+            showToast('Sesi Penasihat Akademik telah dikunci.');
+        }
+
+        // Tab dalam Papan Pemuka Penasihat
+        function switchAdvisorTab(tabKey) {
+            ['profil', 'exam', 'mc', 'log'].forEach(key => {
+                const btn = document.getElementById(`tabBtn-${key}`);
+                const panel = document.getElementById(`tabContent-${key}`);
+                if (key === tabKey) {
+                    btn.className = 'advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-semibold border-b-2 border-[#6b0f26] bg-white text-[#6b0f26] transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'advisor-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/60 transition';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // =========================================================================
+        // LOGIK MOD PELAJAR (6 KATEGORI DOKUMEN SOKONGAN & TARIKH DOKUMEN)
+        // =========================================================================
+        function toggleStudentFormFields() {
+            const docType = document.getElementById('subDocType').value;
+            const endDateWrapper = document.getElementById('endDateWrapper');
+            const semesterWrapper = document.getElementById('semesterWrapper');
+            const endInput = document.getElementById('subEndDate');
+            const daysBanner = document.getElementById('daysCountBanner');
+
+            const isMultiDay = docType.includes('Cuti Sakit') || docType.includes('Aktiviti PSP');
+            const isAcademicDoc = docType.includes('Pendaftaran Kursus') || docType.includes('Keputusan Peperiksaan');
+
+            if (isMultiDay) {
+                endDateWrapper.classList.remove('hidden');
+                daysBanner.classList.remove('hidden');
+                endInput.setAttribute('required', 'true');
+            } else {
+                endDateWrapper.classList.add('hidden');
+                daysBanner.classList.add('hidden');
+                endInput.removeAttribute('required');
+            }
+
+            if (isAcademicDoc) {
+                semesterWrapper.classList.remove('hidden');
+            } else {
+                semesterWrapper.classList.add('hidden');
+            }
+
+            calculateDaysCount();
+            updateStandardFileNamePreview();
+        }
+
+        function calculateDaysCount() {
+            const start = document.getElementById('subDocDate').value;
+            const end = document.getElementById('subEndDate').value || start;
+            if (start && end) {
+                const diff = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+                document.getElementById('subDaysCountDisplay').textContent = diff > 0 ? `${diff} hari` : 'Tarikh tamat tidak sah';
+            }
+        }
+
+        function getDocCodePrefix(docType) {
+            if (docType.startsWith('1.')) return '01_DAFTAR_KURSUS';
+            if (docType.startsWith('2.')) return '02_KEPUTUSAN_EXAM';
+            if (docType.startsWith('3.')) return '03_MEMO_AKTIVITI_PSP';
+            if (docType.startsWith('4.')) return '04_SIJIL_CUTI_SAKIT';
+            if (docType.startsWith('5.')) return '05_SIJIL_PENGHARGAAN';
+            if (docType.startsWith('6.')) return '06_SURAT_AMARAN';
+            if (docType.startsWith('7.')) return '07_DOKUMEN_LAIN';
+            return 'DOKUMEN_SOKONGAN';
+        }
+
+        function generateStandardFileName(studentId, originalFileName) {
+            const stu = students.find(s => s.id === studentId);
+            const shortName = stu ? (stu.shortName || deriveShortName(stu.name)) : 'PELAJAR';
+            const matric = stu ? stu.matric : 'NO_PEND';
+            const docDate = document.getElementById('subDocDate').value || new Date().toISOString().split('T')[0];
+            const docType = document.getElementById('subDocType').value;
+            const prefix = getDocCodePrefix(docType);
+            const isAcademicDoc = docType.includes('Pendaftaran Kursus') || docType.includes('Keputusan Peperiksaan');
+            const semSessVal = document.getElementById('subSemesterSession').value;
+            const semTag = isAcademicDoc ? `_${semSessVal}` : '';
+            const ext = originalFileName && originalFileName.includes('.') ? originalFileName.split('.').pop().toLowerCase() : 'pdf';
+
+            return `${prefix}${semTag}_${docDate}_${matric}_${shortName}.${ext}`;
+        }
+
+        function updateStandardFileNamePreview() {
+            const studentId = document.getElementById('subStudentId').value;
+            const metaBox = document.getElementById('selectedStudentMeta');
+            const previewBox = document.getElementById('fileNamePreviewBox');
+            const previewText = document.getElementById('fileNamePreviewText');
+
+            if (studentId) {
+                const stu = students.find(s => s.id === studentId);
+                if (stu) {
+                    metaBox.textContent = `No. Pendaftaran: ${stu.matric} • Folder Induk: ${getFolderIndukName(stu)}`;
+                    metaBox.classList.remove('hidden');
+                }
+            } else {
+                metaBox.classList.add('hidden');
+            }
+
+            if (currentUploadedFile) {
+                previewText.textContent = generateStandardFileName(studentId, currentUploadedFile.originalName);
+                previewBox.classList.remove('hidden');
+            } else {
+                previewBox.classList.add('hidden');
+            }
+        }
+
+        function handleFileUploadSelection(event) {
+            const file = event.target.files[0];
+            detectedExamGrades = null;
+            document.getElementById('ocrScanBox').classList.add('hidden');
+            document.getElementById('ocrScanResult').classList.add('hidden');
+
+            if (!file) {
+                currentUploadedFile = null;
+                updateStandardFileNamePreview();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                currentUploadedFile = {
+                    originalName: file.name,
+                    mimeType: file.type,
+                    dataUrl: e.target.result
+                };
+                updateStandardFileNamePreview();
+
+                const docType = document.getElementById('subDocType').value;
+                if (docType.includes('Keputusan Peperiksaan')) {
+                    await scanExamSlipForGrades(file, e.target.result);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Mengekstrak nilai GPA (PNG/PNM) & CGPA (HPNM/PNGK) daripada teks slip peperiksaan
+        function extractGradesFromText(rawText) {
+            const text = rawText.replace(/\s+/g, ' ').toUpperCase();
+            let gpa = null;
+            let cgpa = null;
+
+            // Cari CGPA / HPNM / PNGK dahulu supaya tidak bertindih dengan GPA
+            const cgpaMatch = text.match(/(?:CGPA|HPNM|PNGK|PURATA\s+NILAI\s+GRED\s+KUMULATIF)\s*[:=\-]?\s*([0-4]\.\d{2})/);
+            if (cgpaMatch) cgpa = cgpaMatch[1];
+
+            // Cari GPA / PNG / PNM
+            const gpaMatch = text.match(/(?<![C])(?:GPA|PNG|PNM|PURATA\s+NILAI\s+GRED)(?!\s*KUMULATIF)\s*[:=\-]?\s*([0-4]\.\d{2})/);
+            if (gpaMatch) gpa = gpaMatch[1];
+
+            // Sandaran jika format jadual hanya memaparkan dua angka perpuluhan 0.00 - 4.00 berturut-turut
+            if (!gpa && !cgpa) {
+                const allDecimals = text.match(/\b([0-3]\.\d{2}|4\.00)\b/g);
+                if (allDecimals && allDecimals.length >= 2) {
+                    gpa = allDecimals[allDecimals.length - 2];
+                    cgpa = allDecimals[allDecimals.length - 1];
+                } else if (allDecimals && allDecimals.length === 1) {
+                    gpa = allDecimals[0];
+                }
+            }
+            return { gpa, cgpa };
+        }
+
+        async function scanExamSlipForGrades(file, dataUrl) {
+            const scanBox = document.getElementById('ocrScanBox');
+            const statusEl = document.getElementById('ocrScanStatus');
+            const resultEl = document.getElementById('ocrScanResult');
+
+            scanBox.classList.remove('hidden');
+            resultEl.classList.add('hidden');
+            statusEl.innerHTML = `<i data-lucide="scan-line" class="w-4 h-4 text-emerald-700 animate-pulse"></i><span>Sedang mengimbas slip peperiksaan untuk bacaan GPA &amp; CGPA...</span>`;
+            lucide.createIcons();
+
+            try {
+                let extractedText = '';
+                if (file.type === 'application/pdf' && window.pdfjsLib) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    for (let p = 1; p <= Math.min(pdf.numPages, 2); p++) {
+                        const page = await pdf.getPage(p);
+                        const content = await page.getTextContent();
+                        extractedText += ' ' + content.items.map(it => it.str).join(' ');
+                    }
+                } else if (file.type.startsWith('image/') && window.Tesseract) {
+                    const worker = await Tesseract.createWorker('eng');
+                    const ret = await worker.recognize(dataUrl);
+                    extractedText = ret.data.text || '';
+                    await worker.terminate();
+                }
+
+                const parsed = extractGradesFromText(extractedText);
+                detectedExamGrades = parsed;
+
+                if (parsed.gpa || parsed.cgpa) {
+                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700"></i><span>Bacaan slip berjaya! Nilai GPA akan dikemas kini terus ke rekod Penasihat Akademik:</span>`;
+                    document.getElementById('detectedGpaText').textContent = parsed.gpa || 'Tidak dikesan';
+                    document.getElementById('detectedCgpaText').textContent = parsed.cgpa || 'Tidak dikesan';
+                    resultEl.classList.remove('hidden');
+                } else {
+                    statusEl.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-amber-700"></i><span>Slip dimuat naik. Angka GPA tidak dapat dibaca secara automatik dan akan disemak secara manual oleh Penasihat.</span>`;
+                }
+                lucide.createIcons();
+            } catch (err) {
+                statusEl.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-amber-700"></i><span>Slip sedia dihantar untuk semakan Penasihat Akademik.</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function handleStudentSubmit(event) {
+            event.preventDefault();
+            const studentId = document.getElementById('subStudentId').value;
+            const stu = students.find(s => s.id === studentId);
+            if (!stu) {
+                showToast('Sila pilih nama pelajar terlebih dahulu.', 'error');
+                return;
+            }
+            if (!currentUploadedFile) {
+                showToast('Sila muat naik fail dokumen sokongan.', 'error');
+                return;
+            }
+
+            const docType = document.getElementById('subDocType').value;
+            const docDate = document.getElementById('subDocDate').value;
+            const endDate = document.getElementById('subEndDate').value || docDate;
+            const semSessSelect = document.getElementById('subSemesterSession');
+            const semesterLabel = semSessSelect.options[semSessSelect.selectedIndex].text;
+            const isAcademicDoc = docType.includes('Pendaftaran Kursus') || docType.includes('Keputusan Peperiksaan');
+            const notes = document.getElementById('subNotes').value.trim();
+            const folderName = getFolderIndukName(stu);
+            const stdFileName = generateStandardFileName(studentId, currentUploadedFile.originalName);
+
+            // Jika Salinan Keputusan Peperiksaan & GPA berjaya dikesan, isi terus ke kolum Sem 1 - Sem 8 pelajar
+            if (docType.includes('Keputusan Peperiksaan') && detectedExamGrades && detectedExamGrades.gpa) {
+                const semMatch = semSessSelect.value.match(/^SEM([1-8])/);
+                if (semMatch) {
+                    const semNumber = parseInt(semMatch[1], 10);
+                    stu[`gpa${semNumber}`] = detectedExamGrades.gpa;
+                }
+            }
+
+            const autoScanNote = (docType.includes('Keputusan Peperiksaan') && detectedExamGrades && (detectedExamGrades.gpa || detectedExamGrades.cgpa))
+                ? ` [Auto-Baca Slip: GPA ${detectedExamGrades.gpa || '-'}, CGPA ${detectedExamGrades.cgpa || '-'}]`
+                : '';
+
+            const isMultiDay = docType.includes('Cuti Sakit') || docType.includes('Aktiviti PSP');
+            const daysText = isMultiDay ? document.getElementById('subDaysCountDisplay').textContent : '-';
+
+            documents.unshift({
+                id: 'doc-' + Date.now(),
+                studentId: stu.id,
+                ic: stu.ic,
+                matric: stu.matric,
+                studentName: stu.name,
+                folderName: folderName,
+                docType: docType,
+                docDate: docDate,
+                endDate: endDate,
+                days: daysText,
+                semester: isAcademicDoc ? semesterLabel : '-',
+                notes: (notes || '-') + autoScanNote,
+                fileName: stdFileName,
+                mimeType: currentUploadedFile.mimeType,
+                fileData: currentUploadedFile.dataUrl,
+                submittedAt: new Date().toLocaleDateString('ms-MY')
+            });
+
+            saveStateToStorage();
+            refreshAllViews();
+
+            document.getElementById('studentSubmissionForm').classList.add('hidden');
+            document.getElementById('receiptFolderName').textContent = folderName;
+            document.getElementById('receiptFileName').textContent = stdFileName;
+            document.getElementById('submissionReceipt').classList.remove('hidden');
+            showToast('Dokumen sokongan berjaya direkodkan!');
+        }
+
+        function resetStudentForm() {
+            document.getElementById('studentSubmissionForm').reset();
+            document.getElementById('subDocDate').value = new Date().toISOString().split('T')[0];
+            currentUploadedFile = null;
+            detectedExamGrades = null;
+            document.getElementById('ocrScanBox').classList.add('hidden');
+            toggleStudentFormFields();
+            document.getElementById('submissionReceipt').classList.add('hidden');
+            document.getElementById('studentSubmissionForm').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // PAPARAN JADUAL PENASIHAT AKADEMIK
+        // =========================================================================
+        function renderStudentTable() {
+            const tbody = document.getElementById('studentTableBody');
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada pelajar dalam senarai.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = students.map((s, idx) => {
+                const isActive = s.status === 'AKTIF';
+                const docCount = documents.filter(d => d.studentId === s.id).length;
+                const folderName = getFolderIndukName(s);
+                const sessionLabel = s.session || 'Sesi 1 2026/2027';
+                const statusBadge = isActive
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">AKTIF</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">${s.status}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition ${!isActive ? 'bg-red-50/30 opacity-75' : ''}">
+                        <td class="py-3 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-mono text-xs sm:text-sm font-bold text-[#6b0f26]">${s.matric}</div>
+                            <div class="font-mono text-[11px] text-slate-600">KP: ${s.ic}</div>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${s.name}</td>
+                        <td class="py-3 px-4 text-xs font-medium text-slate-600 whitespace-nowrap">${sessionLabel}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 font-mono text-xs bg-emerald-50 text-emerald-950 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="folder" class="w-3.5 h-3.5 text-emerald-700"></i>
+                                ${folderName}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-center">${statusBadge}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${docCount > 0 ? 'bg-rose-100 text-[#6b0f26]' : 'bg-slate-100 text-slate-600'}">${docCount} fail</span>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="openEditStudentModal('${s.id}')" class="text-emerald-700 hover:text-emerald-900 p-1.5 rounded-lg hover:bg-emerald-50" title="Edit Maklumat">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteStudent('${s.id}')" class="text-red-600 hover:text-red-800 p-1.5 rounded-lg hover:bg-red-50" title="Padam Pelajar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function updateStudentGPA(studentId, semNum, value) {
+            const stu = students.find(s => s.id === studentId);
+            if (!stu) return;
+            stu[`gpa${semNum}`] = value;
+            saveStateToStorage();
+            refreshAllViews();
+        }
+
+        function calculateCumulativeGPA(stu) {
+            let total = 0;
+            let count = 0;
+            let latestGpa = null;
+            let prevGpa = null;
+            for (let i = 1; i <= 8; i++) {
+                const val = parseFloat(stu[`gpa${i}`]);
+                if (!isNaN(val)) {
+                    prevGpa = latestGpa;
+                    latestGpa = val;
+                    total += val;
+                    count++;
+                }
+            }
+            return {
+                cgpa: count > 0 ? (total / count).toFixed(2) : '-',
+                count,
+                latestGpa,
+                prevGpa
+            };
+        }
+
+        function renderExamTable() {
+            const tbody = document.getElementById('examTableBody');
+            const activeStudents = students.filter(s => s.status === 'AKTIF');
+            tbody.innerHTML = activeStudents.map(s => {
+                const { cgpa, count, latestGpa, prevGpa } = calculateCumulativeGPA(s);
+                let statusHtml = `<span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-500 whitespace-nowrap">Belum Diisi</span>`;
+
+                if (count > 0) {
+                    const cgpaNum = parseFloat(cgpa);
+                    if (cgpaNum < 2.00 || latestGpa < 2.00) {
+                        statusHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">Amaran Akademik</span>`;
+                    } else if (prevGpa !== null && (prevGpa - latestGpa >= 0.50)) {
+                        statusHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">Penurunan Ketara</span>`;
+                    } else {
+                        statusHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">Lulus / Baik (Sem ${count})</span>`;
+                    }
+                }
+
+                const examSlips = documents.filter(d => d.studentId === s.id && d.docType.includes('Keputusan Peperiksaan'));
+                const slipBtns = examSlips.length > 0
+                    ? examSlips.map(sl => `<button onclick="openPreviewModal('${sl.id}')" class="inline-flex items-center gap-1 mr-1 mb-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[#6b0f26] text-xs font-semibold whitespace-nowrap"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>${sl.semester.split('•')[0].trim()}</button>`).join('')
+                    : `<span class="text-xs text-slate-400 whitespace-nowrap">Tiada slip</span>`;
+
+                let semInputsHtml = '';
+                for (let sem = 1; sem <= 8; sem++) {
+                    semInputsHtml += `
+                        <td class="py-3 px-2">
+                            <input type="number" step="0.01" min="0" max="4" value="${s[`gpa${sem}`] || ''}" onchange="updateStudentGPA('${s.id}', ${sem}, this.value)" placeholder="0.00"
+                                class="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-center focus:border-[#6b0f26] outline-none">
+                        </td>
+                    `;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 sticky left-0 bg-white z-10 border-r border-slate-100">
+                            <div class="font-semibold text-slate-800 whitespace-nowrap">${s.name}</div>
+                            <div class="font-mono text-xs text-slate-500">${s.matric} &bull; KP: ${s.ic}</div>
+                        </td>
+                        <td class="py-3 px-4">${slipBtns}</td>
+                        ${semInputsHtml}
+                        <td class="py-3 px-4 font-bold text-center text-[#6b0f26]">${cgpa}</td>
+                        <td class="py-3 px-4">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderMcTable() {
+            const tbody = document.getElementById('mcTableBody');
+            const filterStu = document.getElementById('filterMcStudent').value;
+            const filterType = document.getElementById('filterMcType').value;
+
+            const filtered = documents.filter(d => {
+                const matchStu = filterStu === 'ALL' || d.studentId === filterStu;
+                const matchType = filterType === 'ALL' || d.docType === filterType;
+                return matchStu && matchType;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tiada rekod dokumen sokongan ditemui.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(d => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${d.docDate}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-mono text-xs font-bold text-amber-800">📁 ${d.folderName}</div>
+                        <div class="text-xs text-slate-600 mt-0.5">${d.studentName}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 font-semibold text-xs">${d.docType}</span>
+                        ${d.semester ? `<div class="text-[11px] font-medium text-indigo-700 mt-1">${d.semester}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600">
+                        <div>${d.notes}</div>
+                        ${d.days && d.days !== '-' ? `<div class="font-semibold text-blue-700 mt-0.5">Tempoh: ${d.days} (${d.docDate} - ${d.endDate})</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 font-mono text-xs text-slate-700">${d.fileName}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="openPreviewModal('${d.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>Lihat Fail</span>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function handleAddMeetingLog(event) {
+            event.preventDefault();
+            const studentId = document.getElementById('logStudentId').value;
+            const stu = students.find(s => s.id === studentId);
+            if (!stu) return;
+
+            meetingLogs.unshift({
+                id: 'log-' + Date.now(),
+                date: document.getElementById('logDate').value,
+                studentId: stu.id,
+                matric: stu.matric,
+                studentName: stu.name,
+                category: document.getElementById('logCategory').value,
+                action: document.getElementById('logAction').value.trim()
+            });
+
+            event.target.reset();
+            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+            saveStateToStorage();
+            refreshAllViews();
+            showToast('Rekod sesi perjumpaan disimpan.');
+        }
+
+        function deleteMeetingLog(id) {
+            meetingLogs = meetingLogs.filter(l => l.id !== id);
+            saveStateToStorage();
+            refreshAllViews();
+            showToast('Rekod perjumpaan dipadam.', 'warning');
+        }
+
+        function renderLogTable() {
+            const tbody = document.getElementById('logTableBody');
+            if (meetingLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada rekod perjumpaan dicatat.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = meetingLogs.map(l => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700">${l.date}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-800">${l.studentName}</div>
+                        <div class="font-mono text-xs text-slate-500">${l.matric}</div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">${l.category}</span></td>
+                    <td class="py-3 px-4 text-xs text-slate-700">${l.action}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="deleteMeetingLog('${l.id}')" class="text-red-500 hover:text-red-700 p-1 rounded-lg hover:bg-red-50">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // MODAL TAMBAH / EDIT PELAJAR & PRATONTON FAIL
+        // =========================================================================
+        function openAddStudentModal() {
+// ... existing code ... -->
+            saveStateToStorage();
+            refreshAllViews();
+            closeBulkImportModal();
+            showToast(`${addedCount} pelajar baharu berjaya diimport.`);
+        }
+
+        function openPreviewModal(docId) {
+            const doc = documents.find(d => d.id === docId);
+            if (!doc) return;
+            document.getElementById('previewModalTitle').textContent = doc.docType;
+            document.getElementById('previewModalSubtitle').textContent = `📁 ${doc.folderName} / ${doc.fileName}`;
+            const body = document.getElementById('previewModalBody');
+            const dlLink = document.getElementById('previewDownloadLink');
+            dlLink.href = doc.fileData;
+            dlLink.download = doc.fileName;
+
+            if (doc.mimeType && doc.mimeType.includes('pdf')) {
+                body.innerHTML = `<iframe src="${doc.fileData}" class="w-full h-[65vh] rounded-xl border border-slate-200"></iframe>`;
+            } else {
+                body.innerHTML = `<img src="${doc.fileData}" alt="${doc.fileName}" class="max-h-[65vh] rounded-xl shadow-sm object-contain">`;
+            }
+            document.getElementById('previewModal').classList.remove('hidden');
+            document.getElementById('previewModal').classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('previewModal').classList.add('hidden');
+            document.getElementById('previewModal').classList.remove('flex');
+        }
+
+        function exportCSV(section) {
+            let csv = '';
+            let fileName = 'Eksport_DEE2C.csv';
+
+            if (section === 'profil') {
+                csv = 'No KP,No Pendaftaran,Nama Penuh,Sesi Masuk,Folder Induk,Status,No Telefon,Waris\n';
+                students.forEach(s => {
+                    csv += `"${s.ic}","${s.matric}","${s.name}","${s.session || 'Sesi 1 2026/2027'}","${getFolderIndukName(s)}","${s.status}","${s.phone}","${s.guardian}"\n`;
+                });
+                fileName = 'Profil_Induk_DEE2C.csv';
+            } else if (section === 'exam') {
+                csv = 'No KP,No Pendaftaran,Nama Penuh,GPA Sem 1,GPA Sem 2,GPA Sem 3,GPA Sem 4,GPA Sem 5,GPA Sem 6,GPA Sem 7,GPA Sem 8,CGPA\n';
+                students.forEach(s => {
+                    const { cgpa } = calculateCumulativeGPA(s);
+                    csv += `"${s.ic}","${s.matric}","${s.name}","${s.gpa1 || ''}","${s.gpa2 || ''}","${s.gpa3 || ''}","${s.gpa4 || ''}","${s.gpa5 || ''}","${s.gpa6 || ''}","${s.gpa7 || ''}","${s.gpa8 || ''}","${cgpa === '-' ? '' : cgpa}"\n`;
+                });
+                fileName = 'Keputusan_Exam_Sem1_Sem8_DEE2C.csv';
+            } else if (section === 'mc') {
+                csv = 'Tarikh Dokumen,Folder Induk,No Pendaftaran,Nama Pelajar,Kategori,Semester/Sesi,Tempoh,Nama Fail,Catatan\n';
+                documents.forEach(d => {
+                    csv += `"${d.docDate}","${d.folderName}","${d.matric}","${d.studentName}","${d.docType}","${d.semester}","${d.days}","${d.fileName}","${d.notes}"\n`;
+                });
+                fileName = 'Dokumen_Sokongan_DEE2C.csv';
+            } else if (section === 'log') {
+                csv = 'Tarikh,No Pendaftaran,Nama Pelajar,Kategori Isu,Tindakan Susulan\n';
+                meetingLogs.forEach(l => {
+                    csv += `"${l.date}","${l.matric}","${l.studentName}","${l.category}","${l.action}"\n`;
+                });
+                fileName = 'Log_Perjumpaan_DEE2C.csv';
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            showToast(`Fail ${fileName} berjaya dimuat turun.`);
+        }
+
+        function refreshAllViews() {
+            const activeStudents = students.filter(s => s.status === 'AKTIF');
+            document.getElementById('headerStudentCount').textContent = activeStudents.length;
+            document.getElementById('statTotalStudents').textContent = activeStudents.length;
+            document.getElementById('statTotalDocs').textContent = documents.length;
+            document.getElementById('badgeMcCount').textContent = documents.length;
+            document.getElementById('statTotalMeetings').textContent = meetingLogs.length;
+
+            // Kira pelajar amaran akademik (< 2.00)
+            let probationCount = 0;
+            activeStudents.forEach(s => {
+                const { cgpa, latestGpa } = calculateCumulativeGPA(s);
+                if (cgpa !== '-' && (parseFloat(cgpa) < 2.00 || latestGpa < 2.00)) probationCount++;
+            });
+            document.getElementById('statProbationCount').textContent = probationCount;
+
+            // Dropdown Pelajar Aktif (Borang Pelajar - Tanpa No. IC untuk privasi)
+            const subSel = document.getElementById('subStudentId');
+            const prevSubVal = subSel.value;
+            subSel.innerHTML = '<option value="">-- Sila Pilih Nama Anda --</option>';
+            activeStudents.forEach(s => {
+                subSel.innerHTML += `<option value="${s.id}">${s.matric} &bull; ${s.name}</option>`;
+            });
+            subSel.value = prevSubVal;
+
+            // Dropdown Filter & Log Perjumpaan
+            const filterSel = document.getElementById('filterMcStudent');
+            const logSel = document.getElementById('logStudentId');
+            const prevFilter = filterSel.value;
+            filterSel.innerHTML = '<option value="ALL">Semua Folder Pelajar</option>';
+            logSel.innerHTML = '<option value="">-- Pilih Pelajar --</option>';
+            students.forEach(s => {
+                filterSel.innerHTML += `<option value="${s.id}">📁 ${getFolderIndukName(s)}</option>`;
+                logSel.innerHTML += `<option value="${s.id}">${s.matric} - ${s.name}</option>`;
+            });
+            filterSel.value = prevFilter || 'ALL';
+
+            renderStudentTable();
+            renderExamTable();
+            renderMcTable();
+            renderLogTable();
+        }
+
+        // Inisialisasi Aplikasi
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('subDocDate').value = today;
+            document.getElementById('logDate').value = today;
+            toggleStudentFormFields();
+            refreshAllViews();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
