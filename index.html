@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Pengurusan Penasihat Akademik - Dr Intan Shafinaz Abd Razak</title>
+    <title>Sistem Pengurusan Penasihat Akademik - Semester 2</title>
     <!-- Muat turun Tailwind CSS untuk penggayaan moden & responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Muat turun Font Inter -->
@@ -58,7 +58,7 @@
                         <i data-lucide="graduation-cap" class="w-7 h-7 text-emerald-300"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Portal Penasihat Akademik &bull; Kelas DEE2C</h1>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Portal Penasihat Akademik &bull; Kelas DEE (Dr. Intan)</h1>
                         <p class="text-xs text-rose-100">Kohort DEE2C (Sem 1 &ndash; Sem 8) &bull; Pelajar Aktif: <span id="headerStudentCount" class="font-semibold text-emerald-300">30</span> Pelajar</p>
                     </div>
                 </div>
@@ -84,41 +84,40 @@
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         <!-- ===================================================================== -->
-        <!-- MOD 1: BORANG PENGHANTARAN DOKUMEN PELAJAR (TANPA PAPARAN NO. IC)     -->
+        <!-- MOD 1: PORTAL PELAJAR (BORANG PENGHANTARAN DOKUMEN SOKONGAN)          -->
         <!-- ===================================================================== -->
         <section id="sectionStudent" class="fade-in max-w-2xl mx-auto">
             <div class="bg-white rounded-2xl shadow-sm border border-rose-900/15 overflow-hidden">
-                <!-- Banner Borang -->
-                <div class="bg-gradient-to-r from-rose-50 to-emerald-50/70 border-b border-rose-200/70 px-6 py-5">
-                    <div class="flex items-center gap-2 text-[#6b0f26] font-semibold text-sm mb-1">
-                        <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700"></i>
-                        <span>PORTAL RASMI DOKUMEN SOKONGAN &bull; DEE2C (SESI 2:2026/2027)</span>
+                <div class="bg-gradient-to-r from-rose-50 to-emerald-50/70 border-b border-rose-900/10 px-6 py-5">
+                    <div class="flex items-center gap-2.5 text-[#6b0f26] font-semibold text-xs uppercase tracking-wider mb-1">
+                        <i data-lucide="folder-up" class="w-4 h-4 text-emerald-700"></i>
+                        <span>Dokumen Sokongan &bull; Arkib Folder Pelajar</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Muat Naik Dokumen Sokongan Pelajar</h2>
-                    <p class="text-sm text-slate-600 mt-1">Pilih nama anda, masukkan tarikh dokumen, dan muat naik fail bukti (PDF atau Gambar). Fail akan disimpan terus ke folder induk singkatan nama anda.</p>
+                    <h2 class="text-xl font-bold text-slate-900">Borang Muat Naik Dokumen Sokongan Pelajar</h2>
+                    <p class="text-sm text-slate-600 mt-1">Setiap dokumen akan disimpan terus ke dalam <strong>Folder Induk atas nama singkatan pelajar</strong> beserta tarikh dokumen.</p>
                 </div>
 
-                <!-- Borang Input Pelajar -->
+                <!-- Borang Pelajar -->
                 <form id="studentSubmissionForm" onsubmit="handleStudentSubmit(event)" class="p-6 space-y-5">
-                    
-                    <!-- Pilihan Nama & No Pendaftaran Sahaja (No. KP dirahsiakan daripada pelajar) -->
+                    <!-- 1. Nama Pelajar (Senarai Aktif DEE2C) -->
                     <div>
                         <label for="subStudentId" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Nama Penuh &amp; No. Pendaftaran (Pelajar Aktif) <span class="text-red-600">*</span>
+                            Nama Penuh Pelajar Aktif (Kelas DEE2C) <span class="text-red-500">*</span>
                         </label>
-                        <select id="subStudentId" onchange="updateStandardFileNamePreview()" required
+                        <select id="subStudentId" required onchange="updateStandardFileNamePreview()"
                             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
                             <option value="">-- Sila Pilih Nama Anda --</option>
                         </select>
-                        <p id="selectedStudentMeta" class="hidden text-xs text-emerald-900 font-medium mt-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"></p>
+                        <p id="selectedStudentMeta" class="hidden text-xs text-emerald-800 font-medium mt-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"></p>
                     </div>
-                    <!-- Senarai 7 Kategori Dokumen Sokongan -->
+
+                    <!-- 2. Kategori Dokumen Sokongan (1 hingga 7) -->
                     <div>
                         <label for="subDocType" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Jenis Dokumen Sokongan <span class="text-red-600">*</span>
+                            Senarai Dokumen Sokongan <span class="text-red-500">*</span>
                         </label>
-                        <select id="subDocType" onchange="toggleStudentFormFields()" required
-                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                        <select id="subDocType" required onchange="toggleStudentFormFields()"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
                             <option value="1. Salinan Pendaftaran Kursus">1. Salinan Pendaftaran Kursus</option>
                             <option value="2. Salinan Keputusan Peperiksaan">2. Salinan Keputusan Peperiksaan</option>
                             <option value="3. Memo Kebenaran Menyertai Aktiviti PSP">3. Memo Kebenaran Menyertai Aktiviti PSP</option>
@@ -129,115 +128,114 @@
                         </select>
                     </div>
 
-                    <!-- Tarikh Dokumen Wajib Diisi -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-slate-100">
+                    <!-- 3. Tarikh Dokumen (Wajib dimasukkan) & Tarikh Tamat (Untuk Cuti Sakit / Aktiviti) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="subDocDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Tarikh Dokumen <span class="text-red-600">*</span>
+                                Tarikh Dokumen <span class="text-red-500">*</span>
                             </label>
-                            <input type="date" id="subDocDate" onchange="calculateDaysCount(); updateStandardFileNamePreview();" required
-                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                            <input type="date" id="subDocDate" required onchange="calculateDaysCount(); updateStandardFileNamePreview();"
+                                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
                         </div>
-
-                        <!-- Tarikh Tamat (Ditunjukkan jika Sijil Cuti Sakit / Memo / Surat Amaran) -->
                         <div id="endDateWrapper" class="hidden">
                             <label for="subEndDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Tarikh Tamat Cuti / Aktiviti <span class="text-red-600">*</span>
+                                Tarikh Tamat (Cuti / Aktiviti) <span class="text-red-500">*</span>
                             </label>
                             <input type="date" id="subEndDate" onchange="calculateDaysCount()"
-                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
+                                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
                         </div>
-
-                        <!-- Pilihan Tunggal Semester & Sesi Akademik (Sem 1 = Sesi 1 2026/2027 dan seterusnya) -->
-                        <div id="semesterWrapper" class="sm:col-span-2">
+                        <div id="semesterWrapper">
                             <label for="subSemesterSession" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Semester &amp; Sesi Akademik <span class="text-red-600">*</span>
+                                Semester &amp; Sesi Akademik <span class="text-red-500">*</span>
                             </label>
                             <select id="subSemesterSession" onchange="updateStandardFileNamePreview()"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
-                                <option value="SEM1_SESI_1_2026_2027">Semester 1 &bull; Sesi 1 2026/2027</option>
-                                <option value="SEM2_SESI_2_2026_2027" selected>Semester 2 &bull; Sesi 2 2026/2027</option>
-                                <option value="SEM3_SESI_1_2027_2028">Semester 3 &bull; Sesi 1 2027/2028</option>
-                                <option value="SEM4_SESI_2_2027_2028">Semester 4 &bull; Sesi 2 2027/2028</option>
-                                <option value="SEM5_SESI_1_2028_2029">Semester 5 &bull; Sesi 1 2028/2029</option>
-                                <option value="SEM6_SESI_2_2028_2029">Semester 6 &bull; Sesi 2 2028/2029</option>
-                                <option value="SEM7_SESI_1_2029_2030">Semester 7 &bull; Sesi 1 2029/2030</option>
-                                <option value="SEM8_SESI_2_2029_2030">Semester 8 &bull; Sesi 2 2029/2030</option>
-                                <option value="SESI_1_2030_2031">Sesi 1 2030/2031 (Kohort / Semester Seterusnya)</option>
-                                <option value="SESI_2_2030_2031">Sesi 2 2030/2031 (Kohort / Semester Seterusnya)</option>
+                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] outline-none">
+                                <option value="SEM1_2026_2027">Semester 1 &bull; Sesi 1 2026/2027</option>
+                                <option value="SEM2_2026_2027" selected>Semester 2 &bull; Sesi 2 2026/2027</option>
+                                <option value="SEM3_2027_2028">Semester 3 &bull; Sesi 1 2027/2028</option>
+                                <option value="SEM4_2027_2028">Semester 4 &bull; Sesi 2 2027/2028</option>
+                                <option value="SEM5_2028_2029">Semester 5 &bull; Sesi 1 2028/2029</option>
+                                <option value="SEM6_2028_2029">Semester 6 &bull; Sesi 2 2028/2029</option>
+                                <option value="SEM7_2029_2030">Semester 7 &bull; Sesi 1 2029/2030</option>
+                                <option value="SEM8_2029_2030">Semester 8 &bull; Sesi 2 2029/2030</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Info Tempoh Hari (Untuk Cuti Sakit / Aktiviti) -->
-                    <div id="daysCountBanner" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
-                        <span class="text-slate-700 font-medium">Tempoh Hari Direkodkan:</span>
-                        <span id="subDaysCountDisplay" class="font-bold text-emerald-800">1 hari</span>
+                    <!-- Paparan Tempoh Hari (Untuk MC / Aktiviti PSP) -->
+                    <div id="daysCountBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-xs font-medium text-emerald-900">Tempoh Hari Cuti / Aktiviti:</span>
+                        <span id="subDaysCountDisplay" class="text-sm font-bold text-emerald-800">1 hari</span>
                     </div>
 
-                    <!-- Muat Naik Dokumen -->
+                    <!-- 4. Muat Naik Fail Dokumen -->
                     <div>
-                        <label for="subFileInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Muat Naik Fail Dokumen (PDF / JPG / PNG) <span class="text-red-600">*</span>
+                        <label for="subFile" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Muat Naik Fail Dokumen (PDF / JPG / PNG) <span class="text-red-500">*</span>
                         </label>
-                        <input type="file" id="subFileInput" accept=".pdf,image/*" onchange="handleFileUploadSelection(event)" required
-                            class="w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-[#6b0f26] hover:file:bg-rose-100 border border-slate-300 rounded-xl p-1.5 cursor-pointer">
-                        <div id="fileNamePreviewBox" class="hidden mt-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-slate-700">
-                            <span class="text-slate-500">Nama fail standard:</span> <span id="fileNamePreviewText" class="font-semibold text-[#6b0f26]"></span>
+                        <div class="border-2 border-dashed border-slate-300 hover:border-emerald-700 rounded-xl p-5 text-center transition bg-slate-50/50">
+                            <input type="file" id="subFile" accept=".pdf,image/*" required onchange="handleFileUploadSelection(event)"
+                                class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-800 file:text-white hover:file:bg-emerald-900 cursor-pointer">
+                            <p class="text-xs text-slate-400 mt-2">Maksimum 5MB. Fail disimpan ke dalam folder induk singkatan nama pelajar.</p>
                         </div>
-                        <!-- Status & Hasil Imbasan Automatik GPA/CGPA Slip Peperiksaan -->
-                        <div id="ocrScanBox" class="hidden mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs space-y-1.5">
-                            <div id="ocrScanStatus" class="flex items-center gap-2 font-semibold text-emerald-900">
-                                <i data-lucide="scan-line" class="w-4 h-4 text-emerald-700 animate-pulse"></i>
-                                <span>Mengimbas slip peperiksaan untuk bacaan GPA &amp; CGPA...</span>
-                            </div>
+
+                        <!-- Kotak Status Imbasan GPA/CGPA Automatik -->
+                        <div id="ocrScanBox" class="hidden mt-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+                            <div id="ocrScanStatus" class="flex items-center gap-2 text-xs font-semibold text-emerald-900"></div>
                             <div id="ocrScanResult" class="hidden grid grid-cols-2 gap-2 pt-1">
-                                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-emerald-200">
+                                <div class="bg-white rounded-lg px-3 py-1.5 border border-emerald-200">
                                     <span class="text-[11px] text-slate-500 block">GPA / PNG Dikesan:</span>
-                                    <span id="detectedGpaText" class="font-mono font-bold text-sm text-[#6b0f26]">-</span>
+                                    <span id="detectedGpaText" class="text-sm font-bold text-[#6b0f26]">-</span>
                                 </div>
-                                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-emerald-200">
+                                <div class="bg-white rounded-lg px-3 py-1.5 border border-emerald-200">
                                     <span class="text-[11px] text-slate-500 block">CGPA / HPNM Dikesan:</span>
-                                    <span id="detectedCgpaText" class="font-mono font-bold text-sm text-emerald-800"></span>
+                                    <span id="detectedCgpaText" class="text-sm font-bold text-emerald-800">-</span>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Pratonton Nama Fail Standard Automatik -->
+                        <div id="fileNamePreviewBox" class="hidden mt-2.5 bg-rose-50/70 border border-rose-200 rounded-lg px-3 py-2 flex items-center gap-2">
+                            <i data-lucide="file-check-2" class="w-4 h-4 text-[#6b0f26] shrink-0"></i>
+                            <div class="text-xs text-slate-700 truncate">
+                                <span class="text-slate-500">Nama Fail:</span>
+                                <span id="fileNamePreviewText" class="font-mono font-semibold text-[#6b0f26]"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Catatan / Kod Kursus / No Rujukan Surat -->
+                    <!-- 5. Catatan / Tajuk Aktiviti / Kursus -->
                     <div>
                         <label for="subNotes" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Catatan / Kod Kursus / No. Rujukan Surat (Pilihan)
+                            Catatan / Butiran Dokumen (Pilihan)
                         </label>
-                        <textarea id="subNotes" rows="2" placeholder="Contoh: Kod kursus terlibat atau maklumat tambahan kepada Penasihat Akademik..."
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition"></textarea>
+                        <textarea id="subNotes" rows="2" placeholder="Contoh: Nama program PSP, sebab cuti sakit, atau bilangan amaran..."
+                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition"></textarea>
                     </div>
 
                     <!-- Butang Hantar -->
-                    <div class="pt-2">
-                        <button type="submit" id="btnStudentSubmit"
-                            class="w-full bg-gradient-to-r from-[#6b0f26] to-emerald-800 hover:from-[#520a1c] hover:to-emerald-900 text-white font-semibold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Simpan ke Folder Induk Pelajar</span>
-                        </button>
-                    </div>
+                    <button type="submit" id="btnStudentSubmit"
+                        class="w-full bg-[#6b0f26] hover:bg-[#520a1c] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Simpan ke Folder Induk Pelajar</span>
+                    </button>
                 </form>
 
-                <!-- Pengesahan Selepas Hantar -->
-                <div id="submissionReceipt" class="hidden p-6 bg-emerald-50 border-t border-emerald-200 text-center space-y-3">
-            <div id="submissionReceipt" class="hidden p-6 bg-emerald-50 border-t border-emerald-200 text-center space-y-3">
-                    <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
-                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                <!-- Resit Pengesahan Penghantaran -->
+                <div id="submissionReceipt" class="hidden p-8 text-center space-y-4">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-emerald-950">Dokumen Sokongan Berjaya Disimpan!</h3>
-                    <p class="text-sm text-emerald-800">Fail telah dimasukkan ke dalam folder induk pelajar:</p>
-                    <div class="bg-white border border-emerald-300 rounded-xl py-2.5 px-4 inline-block font-mono text-xs sm:text-sm font-semibold text-slate-800 text-left space-y-1">
-                        <div>📁 Folder: <span id="receiptFolderName" class="text-[#6b0f26]"></span></div>
-                        <div>📄 Fail: <span id="receiptFileName" class="text-emerald-800"></span></div>
-                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Dokumen Sokongan Berjaya Disimpan!</h3>
+                    <p class="text-sm text-slate-600 max-w-md mx-auto">
+                        Fail telah dimasukkan ke dalam folder induk <strong id="receiptFolderName" class="text-emerald-800"></strong> dengan nama fail:
+                        <br><span id="receiptFileName" class="inline-block mt-2 font-mono text-xs bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 text-[#6b0f26] font-semibold"></span>
+                    </p>
                     <div class="pt-2">
-                        <button onclick="resetStudentForm()" class="text-sm font-semibold text-[#6b0f26] hover:underline">
-                            + Muat Naik Dokumen Sokongan Lain
+                        <button onclick="resetStudentForm()"
+                            class="inline-flex items-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Muat Naik Dokumen Lain</span>
                         </button>
                     </div>
                 </div>
@@ -245,7 +243,7 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SKRIN LOG MASUK PENASIHAT AKADEMIK (TIADA PASSWORD DALAM HTML)        -->
+        <!-- SKRIN LOG MASUK PENASIHAT AKADEMIK                                    -->
         <!-- ===================================================================== -->
         <section id="sectionAdvisorLogin" class="hidden fade-in max-w-md mx-auto">
             <div class="bg-white rounded-2xl shadow-sm border border-rose-900/15 p-6 sm:p-8 space-y-5">
@@ -254,45 +252,26 @@
                         <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Pengesahan Penasihat Akademik</h2>
-                        <p class="text-xs text-slate-500">Tiada kata laluan disimpan dalam fail HTML ini.</p>
+                        <h2 class="text-lg font-bold text-slate-900">Selamat Datang, Penasihat Akademik</h2>
+                        <p class="text-xs text-slate-500">Sila masukkan kata laluan untuk mengakses papan pemuka.</p>
                     </div>
-                </div>
-
-                <div class="bg-rose-50/70 border border-rose-200/70 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
-                    Kata laluan disemak terus daripada tab <strong>Tetapan_Akses</strong> dalam Google Sheets / AppSheet anda melalui sambungan pelayan Google Apps Script.
                 </div>
 
                 <form onsubmit="handleAdvisorLogin(event)" class="space-y-4">
                     <div>
-                        <label for="advisorScriptUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            URL Web App Google Apps Script <span class="text-slate-400 font-normal">(Pilihan / Simpan Automatik)</span>
-                        </label>
-                        <input type="url" id="advisorScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-mono text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
-                    </div>
-
-                    <div>
                         <label for="advisorPassInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Kata Laluan Pensyarah <span class="text-red-600">*</span>
+                            Kata Laluan <span class="text-red-600">*</span>
                         </label>
-                        <input type="password" id="advisorPassInput" required placeholder="Masukkan kata laluan Google Sheets / AppSheet"
+                        <input type="password" id="advisorPassInput" required placeholder="Masukkan kata laluan"
                             class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-[#6b0f26] focus:ring-2 focus:ring-rose-100 outline-none transition">
                     </div>
 
-                    <button type="submit"
+                    <button type="submit" id="btnAdvisorLogin"
                         class="w-full bg-[#6b0f26] hover:bg-[#520a1c] text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm flex items-center justify-center gap-2">
                         <i data-lucide="unlock" class="w-4 h-4"></i>
-                        <span>Sahkan &amp; Buka Papan Pemuka</span>
+                        <span>Masuk</span>
                     </button>
                 </form>
-
-                <div class="pt-3 border-t border-slate-100 text-center">
-                    <button type="button" onclick="enterDemoPreviewMode()"
-                        class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 hover:underline">
-                        atau Klik di sini untuk Pratonton Antara Muka Papan Pemuka (Mod Demo) &rarr;
-                    </button>
-                </div>
             </div>
         </section>
 
@@ -722,18 +701,12 @@
         const STORAGE_KEY_STUDENTS = 'pa_dee2c_students_v1';
         const STORAGE_KEY_DOCS = 'pa_dee2c_docs_v1';
         const STORAGE_KEY_LOGS = 'pa_dee2c_logs_v1';
-        const STORAGE_KEY_SCRIPT_URL = 'pa_dee2c_script_url_v1';
 
-        // TAMPAL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH (Contoh: "https://script.google.com/macros/s/.../exec")
-        const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf3W5cWVKCccGau4Bbh3uEzf5oj4EgVXhy-byaLtc-dZVvOS-IN85u4CezwxOcY6Aq/exec";
+        // LENGKAPKAN BAKI HUJUNG URL WEB APP APPS SCRIPT ANDA DI SINI (.../exec)
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf3W5cWVKCccGau4Bbh3uEzf5oj4EgVXhy-byaLtc-dZVvOS-IN85u4CezwxOcY6Aq/exec";
 
         function getActiveScriptUrl() {
-            const saved = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-            if (saved && saved.startsWith('https://script.google.com/')) return saved;
-            if (DEFAULT_APPS_SCRIPT_URL.startsWith('https://script.google.com/') && !DEFAULT_APPS_SCRIPT_URL.includes('TAMPAL_KOD_DEPLOYMENT_ANDA')) {
-                return DEFAULT_APPS_SCRIPT_URL;
-            }
-            return '';
+            return APPS_SCRIPT_URL;
         }
 
         // Senarai Rasmi Kelas DEE2C Sesi 2:2026/2027 (ID Unik: No KP & No Pendaftaran)
@@ -863,20 +836,19 @@
         // Pengesahan Log Masuk Penasihat Akademik
         async function handleAdvisorLogin(event) {
             event.preventDefault();
-            const urlInput = document.getElementById('advisorScriptUrlInput').value.trim();
-            if (urlInput && urlInput.startsWith('https://script.google.com/')) {
-                localStorage.setItem(STORAGE_KEY_SCRIPT_URL, urlInput);
-            }
-
             const scriptUrl = getActiveScriptUrl();
             const pass = document.getElementById('advisorPassInput').value.trim();
+            const loginBtn = document.getElementById('btnAdvisorLogin');
             if (!pass) return;
 
-            if (!scriptUrl) {
-                showToast('URL Apps Script belum diisi. Membuka Mod Pratonton Demo.', 'warning');
-                enterDemoPreviewMode();
+            if (!scriptUrl || scriptUrl.includes('...')) {
+                showToast('Sila lengkapkan baki hujung URL Apps Script (.../exec) dalam kod HTML terlebih dahulu.', 'error');
                 return;
             }
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyemak Kata Laluan...</span>`;
+            lucide.createIcons();
 
             try {
                 const res = await fetch(scriptUrl, {
@@ -904,15 +876,11 @@
                 }
             } catch (err) {
                 showToast('Ralat sambungan ke pelayan Google Apps Script.', 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i><span>Sahkan &amp; Buka Papan Pemuka</span>`;
+                lucide.createIcons();
             }
-        }
-
-        function enterDemoPreviewMode() {
-            isAdvisorUnlocked = true;
-            document.getElementById('advisorPassInput').value = '';
-            switchMainMode('advisor');
-            refreshAllViews();
-            showToast('Mod Pratonton Demo Papan Pemuka diaktifkan.');
         }
 
         function lockAdvisorSession() {
@@ -1733,10 +1701,6 @@
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('subDocDate').value = today;
             document.getElementById('logDate').value = today;
-            const savedUrl = getActiveScriptUrl();
-            if (savedUrl) {
-                document.getElementById('advisorScriptUrlInput').value = savedUrl;
-            }
             toggleStudentFormFields();
             refreshAllViews();
             lucide.createIcons();
