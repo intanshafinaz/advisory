@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Pengurusan Penasihat Akademik - DR INTAN SHAFINAZ</title>
+    <title>Sistem Pengurusan Penasihat Akademik - INTAN SHAFINAZ</title>
     <!-- Muat turun Tailwind CSS untuk penggayaan moden & responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Muat turun Font Inter -->
@@ -373,16 +373,21 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <h3 class="text-lg font-bold text-slate-900">Senarai Induk Pelajar DEE2C &amp; Maklumat Hubungan</h3>
-                            <p class="text-sm text-slate-500">Klik <strong>Edit</strong> untuk mengemas kini No. Telefon Pelajar &amp; Ibu Bapa/Waris.</p>
+                            <p class="text-sm text-slate-500">Taip terus No. Telefon Pelajar &amp; Ibu Bapa/Waris dalam jadual atau klik <strong>Edit</strong>, kemudian simpan.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
+                            <button onclick="syncStudentsToGoogleSheets()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 text-xs font-semibold transition">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span>Simpan No. Telefon</span>
+                            </button>
                             <button onclick="openAddStudentModal()"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6b0f26] text-white hover:bg-[#520a1c] text-xs font-semibold transition">
                                 <i data-lucide="user-plus" class="w-4 h-4"></i>
                                 <span>+ Tambah Pelajar</span>
                             </button>
                             <button onclick="openBulkImportModal()"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 text-xs font-semibold transition">
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-700 text-emerald-900 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold transition">
                                 <i data-lucide="users" class="w-4 h-4"></i>
                                 <span>Import Pukal</span>
                             </button>
@@ -401,8 +406,8 @@
                                     <th class="py-3 px-3 w-10">Bil</th>
                                     <th class="py-3 px-4">No. Pend &amp; KP</th>
                                     <th class="py-3 px-4">Nama Penuh</th>
-                                    <th class="py-3 px-4">No. Tel Pelajar</th>
-                                    <th class="py-3 px-4">No. Tel Ibu Bapa / Waris</th>
+                                    <th class="py-3 px-3 min-w-[145px]">No. Tel Pelajar</th>
+                                    <th class="py-3 px-3 min-w-[165px]">No. Tel Ibu Bapa / Waris</th>
                                     <th class="py-3 px-4">Folder Induk</th>
                                     <th class="py-3 px-3 text-center">Status</th>
                                     <th class="py-3 px-4 text-right">Tindakan</th>
@@ -422,7 +427,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <h3 class="text-lg font-bold text-slate-900">Rekod Keputusan Peperiksaan (Sem 1 &ndash; Sem 8)</h3>
-                            <p class="text-sm text-slate-500">Semak slip keputusan daripada Google Drive atau kemas kini nilai GPA setiap semester secara terus.</p>
+                            <p class="text-sm text-slate-500">Semak status Ada / Tiada Slip Keputusan daripada Google Drive atau kemas kini nilai GPA setiap semester.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="syncStudentsToGoogleSheets()"
@@ -443,7 +448,7 @@
                             <thead>
                                 <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
                                     <th class="py-3 px-4 min-w-[200px]">Pelajar &amp; No. KP</th>
-                                    <th class="py-3 px-3 min-w-[125px]">Slip di Drive</th>
+                                    <th class="py-3 px-3 min-w-[175px]">Status Slip Keputusan</th>
                                     <th class="py-3 px-1.5 text-center">Sem 1</th>
                                     <th class="py-3 px-1.5 text-center">Sem 2</th>
                                     <th class="py-3 px-1.5 text-center">Sem 3</th>
@@ -1301,6 +1306,12 @@
             refreshAllViews();
         }
 
+        function updateStudentPhoneInline(studentId, field, value) {
+            const stu = students.find(s => s.id === studentId);
+            if (!stu) return;
+            stu[field] = value.trim();
+        }
+
         function renderProfilTable() {
             const tbody = document.getElementById('studentTableBody');
             if (!tbody) return;
@@ -1320,8 +1331,18 @@
                             <div class="font-semibold text-slate-800 text-xs">${s.name}</div>
                             <div class="text-[11px] text-slate-500">${s.session || 'Sesi 1 2026/2027'}</div>
                         </td>
-                        <td class="py-3 px-4 text-xs font-medium text-slate-700">${s.phone || '<span class="text-slate-400">Belum diisi</span>'}</td>
-                        <td class="py-3 px-4 text-xs font-medium text-slate-700">${s.parentPhone || '<span class="text-slate-400">Belum diisi</span>'}</td>
+                        <td class="py-2.5 px-3">
+                            <input type="tel" value="${s.phone || ''}"
+                                onchange="updateStudentPhoneInline('${s.id}', 'phone', this.value)"
+                                placeholder="01X-XXXXXXX"
+                                class="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#6b0f26] outline-none">
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <input type="text" value="${s.parentPhone || ''}"
+                                onchange="updateStudentPhoneInline('${s.id}', 'parentPhone', this.value)"
+                                placeholder="01X-XXXXXXX (Waris)"
+                                class="w-40 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#6b0f26] outline-none">
+                        </td>
                         <td class="py-3 px-4">
                             <a href="${rootDriveFolderUrl}" target="_blank" rel="noopener noreferrer" title="Buka Folder Induk Drive"
                                 class="inline-flex items-center gap-1.5 font-mono text-[11px] bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition">
@@ -1359,13 +1380,16 @@
 
                 const examDocs = documents.filter(d => d.matric === s.matric && d.docType.includes('Keputusan Peperiksaan'));
                 const slipHtml = examDocs.length
-                    ? examDocs.map(d => {
-                        const semLabel = d.semester ? d.semester.split('•')[0].trim() : 'Slip';
-                        return d.driveUrl
-                            ? `<a href="${d.driveUrl}" target="_blank" class="inline-block mr-1 mb-1 px-2 py-1 rounded bg-rose-50 text-[#6b0f26] border border-rose-200 text-xs font-semibold hover:bg-rose-100">📄 ${semLabel}</a>`
-                            : `<span class="text-xs text-slate-600">${d.fileName}</span>`;
-                    }).join('')
-                    : '<span class="text-xs text-slate-400">Tiada slip</span>';
+                    ? `<div class="space-y-1">
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ADA SLIP KEPUTUSAN</span>
+                        <div class="flex flex-wrap gap-1">${examDocs.map(d => {
+                            const semLabel = d.semester ? d.semester.split('•')[0].trim() : 'Slip';
+                            return d.driveUrl
+                                ? `<a href="${d.driveUrl}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-semibold hover:bg-pink-100">📄 ${semLabel}</a>`
+                                : `<span class="text-[11px] text-slate-600">${semLabel}</span>`;
+                        }).join('')}</div>
+                       </div>`
+                    : '<span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">TIADA SLIP KEPUTUSAN</span>';
 
                 const semInputs = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `
                     <td class="py-2.5 px-1 text-center">
@@ -1401,9 +1425,11 @@
             const filter = document.getElementById('filterDocCategory')?.value || 'ALL';
             const filtered = filter === 'ALL' ? documents : documents.filter(d => d.docType === filter);
 
-            tbody.innerHTML = filtered.length ? filtered.map(d => `
+            tbody.innerHTML = filtered.length ? filtered.map(d => {
+                const cleanDate = d.docDate && d.docDate.includes('T') ? d.docDate.split('T')[0] : d.docDate;
+                return `
                 <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 text-xs font-medium text-slate-700">${d.docDate}</td>
+                    <td class="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${cleanDate}</td>
                     <td class="py-3 px-4">
                         <div class="text-xs font-bold text-emerald-800 font-mono">${d.folderName}</div>
                         <div class="text-xs text-slate-600">${d.studentName}</div>
@@ -1411,57 +1437,81 @@
                     <td class="py-3 px-4 text-xs font-medium text-slate-800">${d.docType}</td>
                     <td class="py-3 px-4 text-xs text-slate-600">${d.notes} ${d.days && d.days !== '-' ? `(${d.days})` : ''}</td>
                     <td class="py-3 px-4 text-xs font-mono text-[#6b0f26]">${d.fileName}</td>
-                    <td class="py-3 px-4 text-right">
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
                         ${d.driveUrl
-                            ? `<a href="${d.driveUrl}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Buka Drive</a>`
+                            ? `<a href="${d.driveUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-600 text-white text-xs font-semibold hover:bg-pink-700 shadow-xs transition"><i data-lucide="folder-open" class="w-3.5 h-3.5"></i><span>Buka Rekod</span></a>`
                             : '<span class="text-xs text-slate-400">Disimpan</span>'}
                     </td>
                 </tr>
-            `).join('') : '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Tiada rekod dokumen dalam kategori ini.</td></tr>';
+            `;
+            }).join('') : '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Tiada rekod dokumen dalam kategori ini.</td></tr>';
+            lucide.createIcons();
         }
 
         function renderLogTable() {
             const tbody = document.getElementById('logTableBody');
             if (!tbody) return;
-            tbody.innerHTML = meetingLogs.length ? meetingLogs.map(l => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 text-xs font-medium text-slate-700">${l.date}</td>
-                    <td class="py-3 px-4 text-xs font-semibold text-slate-800">${l.studentName} (${l.matric})</td>
-                    <td class="py-3 px-4 text-xs text-emerald-800 font-medium">${l.category}</td>
-                    <td class="py-3 px-4 text-xs text-slate-600">${l.action}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button onclick="deleteMeetingLog('${l.id}')" class="text-xs text-red-600 hover:underline">Padam</button>
-                    </td>
-                </tr>
-            `).join('') : '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Belum ada rekod perjumpaan dicatat.</td></tr>';
+            tbody.innerHTML = meetingLogs.length ? meetingLogs.map(l => {
+                const cleanDate = l.date && l.date.includes('T') ? l.date.split('T')[0] : l.date;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">${cleanDate}</td>
+                        <td class="py-3 px-4">
+                            <div class="text-xs font-semibold text-slate-800">${l.studentName}</div>
+                            <div class="text-[11px] font-mono text-slate-500">${l.matric}</div>
+                        </td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">${l.category}</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-700">${l.action}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="deleteMeetingLog('${l.id}')" class="text-red-600 hover:text-red-800 p-1 rounded" title="Padam Log">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Belum ada rekod perjumpaan dicatat.</td></tr>';
         }
 
         function refreshAllViews() {
             const activeStudents = students.filter(s => s.status === 'AKTIF');
-            const headerCount = document.getElementById('headerStudentCount');
-            const statStudents = document.getElementById('statTotalStudents');
-            const statDocs = document.getElementById('statTotalDocs');
-            const badgeMc = document.getElementById('badgeMcCount');
-            const statMeetings = document.getElementById('statTotalMeetings');
 
+            // Kemas kini bilangan pelajar aktif & statistik KPI
+            const headerCount = document.getElementById('headerStudentCount');
             if (headerCount) headerCount.textContent = activeStudents.length;
-            if (statStudents) statStudents.textContent = activeStudents.length;
+
+            const statStu = document.getElementById('statTotalStudents');
+            if (statStu) statStu.textContent = activeStudents.length;
+
+            const statDocs = document.getElementById('statTotalDocs');
             if (statDocs) statDocs.textContent = documents.length;
+
+            const badgeMc = document.getElementById('badgeMcCount');
             if (badgeMc) badgeMc.textContent = documents.length;
+
+            const statMeetings = document.getElementById('statTotalMeetings');
             if (statMeetings) statMeetings.textContent = meetingLogs.length;
 
-            const subSelect = document.getElementById('subStudentId');
-            const logSelect = document.getElementById('logStudentId');
-            const prevSubVal = subSelect ? subSelect.value : '';
-
-            if (subSelect) {
-                subSelect.innerHTML = '<option value="">-- Sila Pilih Nama Anda --</option>' +
-                    activeStudents.map(s => `<option value="${s.id}">${s.matric} - ${s.name}</option>`).join('');
-                subSelect.value = prevSubVal;
+            const tabProfilBtn = document.getElementById('tabBtn-profil');
+            if (tabProfilBtn) {
+                const spanEl = tabProfilBtn.querySelector('span');
+                if (spanEl) spanEl.textContent = `1. Profil Induk DEE2C (${activeStudents.length} Aktif)`;
             }
+
+            // Kemas kini senarai dropdown pelajar (Portal Pelajar & Log Perjumpaan)
+            const subSelect = document.getElementById('subStudentId');
+            if (subSelect) {
+                const prevVal = subSelect.value;
+                subSelect.innerHTML = '<option value="">-- Sila Pilih Nama Anda --</option>' +
+                    activeStudents.map(s => `<option value="${s.id}">${s.name} (${s.matric})</option>`).join('');
+                if (prevVal) subSelect.value = prevVal;
+            }
+
+            const logSelect = document.getElementById('logStudentId');
             if (logSelect) {
+                const prevLogVal = logSelect.value;
                 logSelect.innerHTML = '<option value="">-- Pilih Pelajar --</option>' +
-                    activeStudents.map(s => `<option value="${s.id}">${s.matric} - ${s.name}</option>`).join('');
+                    students.map(s => `<option value="${s.id}">${s.name} (${s.matric})</option>`).join('');
+                if (prevLogVal) logSelect.value = prevLogVal;
             }
 
             renderProfilTable();
