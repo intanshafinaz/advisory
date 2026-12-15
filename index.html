@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Pengurusan Penasihat Akademik - Dr Intan </title>
+    <title>Sistem Pengurusan Penasihat Akademik - Semester 2</title>
     <!-- Muat turun Tailwind CSS untuk penggayaan moden & responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Muat turun Font Inter -->
@@ -347,59 +347,18 @@
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                         <span>4. Log Perjumpaan</span>
                     </button>
-                    <button onclick="lockAdvisorSession()"
-                        class="ml-auto flex items-center gap-1.5 px-3 py-2 my-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-100/70 transition">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        <span>Kunci Sesi</span>
-                    </button>
-                </div>
-
-                <!-- =========================================================== -->
-                <!-- TAB 1: PROFIL INDUK (SENARAI 31 PELAJAR)                    -->
-                <!-- =========================================================== -->
-                <div id="tabContent-profil" class="advisor-tab-content p-5 sm:p-6 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">Senarai Induk Pelajar Semester 2</h3>
-                            <p class="text-sm text-slate-500">Paparan No. IC adalah sulit untuk Penasihat Akademik sahaja dan tidak dipaparkan di Portal Pelajar.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="openBulkImportModal()"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-sm font-semibold transition">
-                                <i data-lucide="list-plus" class="w-4 h-4"></i>
-                                <span>Import Pukal (31 Pelajar)</span>
-                            </button>
-                            <button onclick="openAddStudentModal()"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#6b0f26] text-white hover:bg-[#520a1c] text-sm font-semibold transition">
-                                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                <span>+ Tambah Pelajar</span>
-                            </button>
-                            <button onclick="exportCSV('profil')"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>Eksport CSV</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
-                                    <th class="py-3 px-4 w-12">Bil</th>
-                                    <th class="py-3 px-4">No. Matrik &amp; No. KP</th>
-                                    <th class="py-3 px-4">Nama Penuh</th>
-                                    <th class="py-3 px-4">Sesi Masuk</th>
-                                    <th class="py-3 px-4">Folder Induk</th>
-                                    <th class="py-3 px-4 text-center">Status</th>
-                                    <th class="py-3 px-4 text-center">Dokumen</th>
-                                    <th class="py-3 px-4 text-right">Tindakan</th>
-                                </tr>
-                            </thead>
-                            <tbody id="studentTableBody" class="divide-y divide-slate-200">
-                                <!-- Diisi oleh JavaScript -->
-                            </tbody>
-                        </table>
+                    <div class="ml-auto flex items-center gap-2 my-1">
+                        <a id="btnOpenDriveRootHeader" href="https://drive.google.com/drive/search?q=Arkib_Penasihat_Akademik_DEE2C" target="_blank" rel="noopener noreferrer"
+                            title="Buka Folder Induk Google Drive"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-xs transition">
+                            <i data-lucide="folder-git-2" class="w-3.5 h-3.5"></i>
+                            <span>Buka Folder Induk</span>
+                        </a>
+                        <button onclick="lockAdvisorSession()"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-rose-100/70 transition">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                            <span>Kunci Sesi</span>
+                        </button>
                     </div>
                 </div>
 
@@ -431,17 +390,16 @@
                             <thead>
                                 <tr class="bg-rose-50/60 border-b border-slate-200 text-slate-700 font-semibold text-xs uppercase">
                                     <th class="py-3 px-4 min-w-[200px]">Pelajar &amp; No. KP</th>
-                                    <th class="py-3 px-4 min-w-[130px]">Slip di Drive</th>
-                                    <th class="py-3 px-4 text-center">Sem 1</th>
-                                    <th class="py-3 px-4 text-center">Sem 2</th>
-                                    <th class="py-3 px-4 text-center">Sem 3</th>
-                                    <th class="py-3 px-4 text-center">Sem 4</th>
-                                    <th class="py-3 px-4 text-center">Sem 5</th>
-                                    <th class="py-3 px-4 text-center">Sem 6</th>
-                                    <th class="py-3 px-4 text-center">Sem 7</th>
-                                    <th class="py-3 px-4 text-center">Sem 8</th>
-                                    <th class="py-3 px-4 text-center">CGPA</th>
-                                    <th class="py-3 px-4 text-center min-w-[140px]">Status</th>
+                                    <th class="py-3 px-3 min-w-[125px]">Slip di Drive</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 1</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 2</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 3</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 4</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 5</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 6</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 7</th>
+                                    <th class="py-3 px-1.5 text-center">Sem 8</th>
+                                    <th class="py-3 px-3 text-center sticky right-0 bg-rose-50 border-l border-slate-200 min-w-[145px] z-10">CGPA &amp; Status</th>
                                 </tr>
                             </thead>
                             <tbody id="examTableBody" class="divide-y divide-slate-200">
@@ -461,6 +419,11 @@
                             <p class="text-sm text-slate-500">Semua dokumen disusun mengikut folder singkatan nama pelajar dalam Google Drive Penasihat.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
+                            <a id="btnOpenDriveRootTab" href="https://drive.google.com/drive/search?q=Arkib_Penasihat_Akademik_DEE2C" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 text-xs font-semibold transition">
+                                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                <span>Buka Folder Induk Drive</span>
+                            </a>
                             <select id="filterDocCategory" onchange="renderMcTable()"
                                 class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 focus:border-[#6b0f26] outline-none">
                                 <option value="ALL">Semua Kategori Dokumen (1 - 7)</option>
@@ -835,6 +798,13 @@
                             fileName: (r[10] || '').toString(),
                             driveUrl: (r[11] || '').toString()
                         }));
+                    }
+
+                    if (data.rootFolderUrl) {
+                        const headerLink = document.getElementById('btnOpenDriveRootHeader');
+                        const tabLink = document.getElementById('btnOpenDriveRootTab');
+                        if (headerLink) headerLink.href = data.rootFolderUrl;
+                        if (tabLink) tabLink.href = data.rootFolderUrl;
                     }
 
                     if (Array.isArray(data.logs)) {
@@ -1269,29 +1239,32 @@
 
             tbody.innerHTML = students.map(s => {
                 const { cgpa, latest } = calculateCumulativeGPA(s);
-                let badge = '<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-500">Tiada Markah</span>';
+                let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-500">Tiada Markah</span>';
                 if (cgpa !== '-') {
                     const numCgpa = parseFloat(cgpa);
                     if (numCgpa < 2.00 || (latest !== null && latest < 2.00)) {
                         probationCount++;
-                        badge = '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">Amaran Akademik</span>';
+                        badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Amaran Akademik</span>';
                     } else {
-                        badge = '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Lulus / Baik</span>';
+                        badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Lulus / Baik</span>';
                     }
                 }
 
                 const examDocs = documents.filter(d => d.matric === s.matric && d.docType.includes('Keputusan Peperiksaan'));
                 const slipHtml = examDocs.length
-                    ? examDocs.map(d => d.driveUrl
-                        ? `<a href="${d.driveUrl}" target="_blank" class="inline-block mr-1 mb-1 px-2 py-1 rounded bg-rose-50 text-[#6b0f26] border border-rose-200 text-xs font-semibold hover:bg-rose-100">📄 Slip</a>`
-                        : `<span class="text-xs text-slate-600">${d.fileName}</span>`).join('')
+                    ? examDocs.map(d => {
+                        const semLabel = d.semester ? d.semester.split('•')[0].trim() : 'Slip';
+                        return d.driveUrl
+                            ? `<a href="${d.driveUrl}" target="_blank" class="inline-block mr-1 mb-1 px-2 py-1 rounded bg-rose-50 text-[#6b0f26] border border-rose-200 text-xs font-semibold hover:bg-rose-100">📄 ${semLabel}</a>`
+                            : `<span class="text-xs text-slate-600">${d.fileName}</span>`;
+                    }).join('')
                     : '<span class="text-xs text-slate-400">Tiada slip</span>';
 
                 const semInputs = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `
-                    <td class="py-2.5 px-2 text-center">
+                    <td class="py-2.5 px-1 text-center">
                         <input type="number" step="0.01" min="0" max="4" value="${s[`gpa${n}`] || ''}"
                             onchange="updateStudentGpa('${s.id}', ${n}, this.value)"
-                            placeholder="0.00" class="w-16 text-center rounded-lg border border-slate-300 px-1.5 py-1 text-xs">
+                            placeholder="0.00" class="w-14 text-center rounded-lg border border-slate-300 px-1 py-1 text-xs">
                     </td>
                 `).join('');
 
@@ -1301,10 +1274,12 @@
                             <div class="font-semibold text-slate-800 text-xs">${s.name}</div>
                             <div class="text-[11px] font-mono text-slate-500">${s.matric} &bull; IC: ${s.ic || '-'}</div>
                         </td>
-                        <td class="py-3 px-4">${slipHtml}</td>
+                        <td class="py-3 px-3">${slipHtml}</td>
                         ${semInputs}
-                        <td class="py-3 px-4 text-center font-bold text-[#6b0f26]">${cgpa}</td>
-                        <td class="py-3 px-4 text-center">${badge}</td>
+                        <td class="py-2.5 px-3 text-center sticky right-0 bg-white border-l border-slate-200 z-10">
+                            <div class="text-sm font-bold text-[#6b0f26]">${cgpa}</div>
+                            <div class="mt-0.5">${badge}</div>
+                        </td>
                     </tr>
                 `;
             }).join('');
